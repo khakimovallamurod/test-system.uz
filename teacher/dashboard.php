@@ -5,81 +5,106 @@ require_once '../includes/auth.php';
 require_login();
 check_role_access('teacher');
 
+include '../includes/header.php';
+include '../includes/sidebar.php';
 ?>
-<!DOCTYPE html>
-<html lang="uz">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Teacher Dashboard - Online Test System</title>
-    <script src="https://cdn.tailwindcss.com"></script>
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
-    <style>
-        body { font-family: 'Inter', sans-serif; background-color: #F8FAFC; }
-    </style>
-</head>
-<body>
-    <div class="min-h-screen flex flex-col">
-        <!-- Top Navbar -->
-        <header class="bg-white shadow-sm border-b border-slate-200 sticky top-0 z-30">
-            <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-                <div class="flex justify-between h-16">
-                    <div class="flex items-center">
-                        <div class="flex-shrink-0 flex items-center text-blue-600 font-bold text-xl">
-                            Online Test System (O'qituvchi)
-                        </div>
-                    </div>
-                    <div class="flex items-center space-x-4">
-                        <span class="text-sm font-medium text-slate-700">Xush kelibsiz, <?php echo htmlspecialchars($_SESSION['full_name']); ?></span>
-                        <a href="../logout.php" class="text-sm font-medium text-red-600 hover:text-red-800 transition-colors bg-red-50 px-3 py-2 rounded-lg">Chiqish</a>
-                    </div>
-                </div>
-            </div>
-        </header>
 
-        <!-- Main Content -->
-        <main class="flex-1 max-w-7xl w-full mx-auto py-8 px-4 sm:px-6 lg:px-8">
-            <h1 class="text-2xl font-bold text-slate-900 mb-6">Teacher Dashboard</h1>
+<div class="flex-1 flex flex-col min-w-0 bg-slate-50">
+    <?php include '../includes/navbar.php'; ?>
+    
+    <!-- Main Content Area -->
+    <main class="flex-1 overflow-y-auto p-4 sm:p-6 pb-24 md:pb-6">
+        <div class="flex flex-col xl:flex-row gap-6">
             
-            <div class="grid grid-cols-1 md:grid-cols-4 gap-6">
-                <!-- Card 1 -->
-                <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-6 hover:-translate-y-1 transition-transform duration-300 cursor-pointer">
-                    <div class="flex items-center">
-                        <div class="p-3 rounded-xl bg-blue-50 text-blue-600">
-                            <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6v6m0 0v6m0-6h6m-6 0H6"></path></svg>
-                        </div>
-                        <div class="ml-4">
-                            <h2 class="text-lg font-semibold text-slate-900">Yangi test</h2>
-                        </div>
+            <!-- Left Content (Main) -->
+            <div class="flex-1 flex flex-col gap-6">
+                <!-- Welcome Banner -->
+                <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-8 flex items-center justify-between">
+                    <div>
+                        <h1 class="text-2xl font-bold text-slate-900 mb-2">Xush kelibsiz (O'qituvchi)!</h1>
+                        <p class="text-slate-500">Test System platformasiga xush kelibsiz.<br>O'quvchilar uchun testlar yarating va jarayonni nazorat qiling.</p>
+                    </div>
+                    <div class="hidden md:block">
+                        <img src="https://ui-avatars.com/api/?name=Banner&background=ecfdf5&color=064e3b&size=120&bold=true" alt="Banner" class="w-32 h-32 object-contain rounded-xl">
                     </div>
                 </div>
 
-                <!-- Card 2 -->
-                <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-6 hover:-translate-y-1 transition-transform duration-300 cursor-pointer">
-                    <div class="flex items-center">
-                        <div class="p-3 rounded-xl bg-indigo-50 text-indigo-600">
-                            <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 11H5m14 0a2 2 0 012 2v6a2 2 0 01-2 2H5a2 2 0 01-2-2v-6a2 2 0 012-2m14 0V9a2 2 0 00-2-2M5 11V9a2 2 0 002-2m0 0V5a2 2 0 012-2h6a2 2 0 012 2v2M7 7h10"></path></svg>
+                <!-- Cards Grid -->
+                <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+                    
+                    <!-- Card 1 -->
+                    <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-5 hover:shadow-md transition-shadow group cursor-pointer" onclick="window.location.href='contests.php'">
+                        <div class="flex justify-between items-start mb-4">
+                            <div class="w-10 h-10 rounded-lg bg-blue-50 text-blue-600 flex items-center justify-center">
+                                <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 12a9 9 0 01-9 9m9-9a9 9 0 00-9-9m9 9H3m9 9a9 9 0 01-9-9m9 9c1.657 0 3-4.03 3-9s-1.343-9-3-9m0 18c-1.657 0-3-4.03-3-9s1.343-9 3-9m-9 9a9 9 0 019-9"></path></svg>
+                            </div>
+                            <span class="px-2.5 py-1 bg-blue-100 text-blue-700 text-xs font-semibold rounded-md">Tanlovlar</span>
                         </div>
-                        <div class="ml-4">
-                            <h2 class="text-lg font-semibold text-slate-900">Barcha testlar</h2>
-                        </div>
+                        <h3 class="text-sm font-bold text-slate-900 mb-1">Tanlovlar yaratish</h3>
+                        <p class="text-xs text-slate-500 mb-4 line-clamp-2">Test jarayonlari uchun yangi tanlov tadbirlari yaratish va boshqarish.</p>
+                        <a href="contests.php" class="inline-flex items-center text-xs font-medium text-blue-600 hover:text-blue-800 transition-colors">
+                            Boshqarish <svg class="w-4 h-4 ml-1 group-hover:translate-x-1 transition-transform" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"></path></svg>
+                        </a>
                     </div>
-                </div>
 
-                <!-- Card 3 -->
-                <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-6 hover:-translate-y-1 transition-transform duration-300 cursor-pointer">
-                    <div class="flex items-center">
-                        <div class="p-3 rounded-xl bg-green-50 text-green-600">
-                            <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0zm6 3a2 2 0 11-4 0 2 2 0 014 0zM7 10a2 2 0 11-4 0 2 2 0 014 0z"></path></svg>
+                    <!-- Card 2 -->
+                    <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-5 hover:shadow-md transition-shadow group cursor-pointer" onclick="window.location.href='tests.php'">
+                        <div class="flex justify-between items-start mb-4">
+                            <div class="w-10 h-10 rounded-lg bg-emerald-50 text-emerald-600 flex items-center justify-center">
+                                <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-6 9l2 2 4-4"></path></svg>
+                            </div>
+                            <span class="px-2.5 py-1 bg-emerald-100 text-emerald-700 text-xs font-semibold rounded-md">Testlar</span>
                         </div>
-                        <div class="ml-4">
-                            <h2 class="text-lg font-semibold text-slate-900">O'quvchilar</h2>
+                        <h3 class="text-sm font-bold text-slate-900 mb-1">Testlar tuzish</h3>
+                        <p class="text-xs text-slate-500 mb-4 line-clamp-2">Tanlovlar uchun test savollarini shakllantirish va ularni yoqish/o'chirish.</p>
+                        <a href="tests.php" class="inline-flex items-center text-xs font-medium text-emerald-600 hover:text-emerald-800 transition-colors">
+                            Boshqarish <svg class="w-4 h-4 ml-1 group-hover:translate-x-1 transition-transform" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"></path></svg>
+                        </a>
+                    </div>
+
+                    <!-- Card 3 -->
+                    <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-5 hover:shadow-md transition-shadow group cursor-pointer" onclick="window.location.href='ratings.php'">
+                        <div class="flex justify-between items-start mb-4">
+                            <div class="w-10 h-10 rounded-lg bg-orange-50 text-orange-600 flex items-center justify-center">
+                                <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 7h8m0 0v8m0-8l-8 8-4-4-6 6"></path></svg>
+                            </div>
+                            <span class="px-2.5 py-1 bg-orange-100 text-orange-700 text-xs font-semibold rounded-md">Reytinglar</span>
+                        </div>
+                        <h3 class="text-sm font-bold text-slate-900 mb-1">O'quvchilar reytingi</h3>
+                        <p class="text-xs text-slate-500 mb-4 line-clamp-2">Test yechgan o'quvchilar natijalari va o'zlashtirish reytinglari hisoboti.</p>
+                        <a href="ratings.php" class="inline-flex items-center text-xs font-medium text-orange-600 hover:text-orange-800 transition-colors">
+                            Ko'rish <svg class="w-4 h-4 ml-1 group-hover:translate-x-1 transition-transform" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"></path></svg>
+                        </a>
+                    </div>
+
+                </div>
+            </div>
+
+            <!-- Right Sidebar (Stats) -->
+            <div class="w-full xl:w-80 flex flex-col gap-6">
+                
+                <!-- Statistika -->
+                <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-5">
+                    <h3 class="text-sm font-bold text-slate-900 mb-4">Umumiy ko'rsatkichlar</h3>
+                    <div class="space-y-3 text-sm">
+                        <div class="flex justify-between items-center py-2 border-b border-slate-100 last:border-0">
+                            <span class="text-slate-500">Jami o'quvchilar</span>
+                            <span class="font-semibold text-slate-900">120</span>
+                        </div>
+                        <div class="flex justify-between items-center py-2 border-b border-slate-100 last:border-0">
+                            <span class="text-slate-500">Jami testlar</span>
+                            <span class="font-semibold text-slate-900">45</span>
+                        </div>
+                        <div class="flex justify-between items-center py-2 border-b border-slate-100 last:border-0">
+                            <span class="text-slate-500">O'rtacha o'zlashtirish</span>
+                            <span class="font-semibold text-emerald-500">82%</span>
                         </div>
                     </div>
                 </div>
 
             </div>
-        </main>
-    </div>
-</body>
-</html>
+        </div>
+    </main>
+</div>
+
+<?php include '../includes/footer.php'; ?>

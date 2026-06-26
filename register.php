@@ -4,11 +4,14 @@ require_once 'includes/auth.php';
 
 // Redirect if already logged in
 if (is_logged_in()) {
-    if (has_role('teacher')) {
+    if (has_role('admin')) {
+        header("Location: admin/dashboard.php");
+        exit;
+    } else if (has_role('teacher')) {
         header("Location: teacher/dashboard.php");
         exit;
     } else if (has_role('user')) {
-        header("Location: user/dashboard.php");
+        header("Location: index.php");
         exit;
     } else {
         // Invalid session
@@ -27,6 +30,11 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     $password = $_POST['password'] ?? '';
     $password_repeat = $_POST['password_repeat'] ?? '';
     
+    
+    if (!isset($_POST['csrf_token']) || !verify_csrf_token($_POST['csrf_token'])) {
+        $error = "Xavfsizlik xatosi (CSRF). Iltimos sahifani yangilang va qaytadan urinib ko'ring.";
+    } else {
+
     if (empty($first_name) || empty($last_name) || empty($phone) || empty($password) || empty($password_repeat)) {
         $error = 'Barcha maydonlarni to\'ldiring.';
     } else if (strlen($password) < 6) {
@@ -50,7 +58,14 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             
             $insert_id = $db->insert('users', $insert_data);
             if ($insert_id) {
-                $success = 'Muvaffaqiyatli ro\'yxatdan o\'tdingiz. Tizimga kirishingiz mumkin.';
+                // Auto login
+                $_SESSION['user_id'] = $insert_id;
+                $_SESSION['user_role'] = 'user';
+                $_SESSION['user_phone'] = $phone;
+                $_SESSION['full_name'] = $first_name . ' ' . $last_name;
+                
+                header("Location: index.php");
+                exit;
             } else {
                 $error = 'Xatolik yuz berdi. Iltimos qaytadan urinib ko\'ring.';
             }
@@ -84,14 +99,14 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         .shape-1 {
             width: 400px;
             height: 400px;
-            background-color: #DBEAFE;
+            background-color: #dcfce7;
             top: -100px;
             left: -100px;
         }
         .shape-2 {
             width: 500px;
             height: 500px;
-            background-color: #E0E7FF;
+            background-color: #bbf7d0;
             bottom: -150px;
             right: -100px;
         }
@@ -145,8 +160,16 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     <!-- Login Card -->
     <div class="login-card animate-fade-in bg-white w-full max-w-[500px] rounded-[24px] shadow-xl p-10 mx-4 relative z-10">
         
+        <!-- Back Button -->
+        <a href="index.php" class="absolute top-6 left-6 text-slate-400 hover:text-green-600 transition-colors flex items-center gap-2 text-sm font-medium">
+            <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" class="w-4 h-4">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M10.5 19.5L3 12m0 0l7.5-7.5M3 12h18" />
+            </svg>
+            Bosh sahifa
+        </a>
+
         <!-- Header -->
-        <div class="text-center mb-8">
+        <div class="text-center mb-8 mt-4">
             <h1 class="text-2xl font-bold text-slate-900 tracking-tight">Ro'yxatdan o'tish</h1>
             <p class="text-slate-500 mt-2 font-medium">Online Test System</p>
         </div>
@@ -168,7 +191,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             <?php echo htmlspecialchars($success); ?>
         </div>
         <div class="text-center mb-6">
-            <a href="login.php" class="inline-flex justify-center py-2 px-4 border border-transparent rounded-xl shadow-sm text-sm font-semibold text-white bg-blue-600 hover:bg-blue-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-blue-500 transition-colors input-h-44 items-center">
+            <a href="login.php" class="inline-flex justify-center py-2 px-4 border border-transparent rounded-xl shadow-sm text-sm font-semibold text-white bg-[#064e3b] hover:bg-green-900 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-green-900 transition-colors input-h-44 items-center">
                 Tizimga kirish sahifasiga o'tish
             </a>
         </div>
@@ -176,12 +199,13 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
         <!-- Form -->
         <form id="registerForm" method="POST" action="register.php" class="space-y-4">
+                    <input type="hidden" name="csrf_token" value="<?php echo generate_csrf_token(); ?>">
             
             <!-- First Name -->
             <div>
                 <label for="first_name" class="block text-sm font-medium text-slate-700 mb-1">Ism</label>
                 <input type="text" name="first_name" id="first_name" required
-                    class="block w-full px-3 py-2 input-h-44 border border-slate-200 rounded-xl text-slate-900 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-shadow"
+                    class="block w-full px-3 py-2 input-h-44 border border-slate-200 rounded-xl text-slate-900 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-green-600 focus:border-transparent transition-shadow"
                     placeholder="Ismingiz" value="<?php echo htmlspecialchars($_POST['first_name'] ?? ''); ?>">
             </div>
 
@@ -189,7 +213,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             <div>
                 <label for="last_name" class="block text-sm font-medium text-slate-700 mb-1">Familiya</label>
                 <input type="text" name="last_name" id="last_name" required
-                    class="block w-full px-3 py-2 input-h-44 border border-slate-200 rounded-xl text-slate-900 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-shadow"
+                    class="block w-full px-3 py-2 input-h-44 border border-slate-200 rounded-xl text-slate-900 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-green-600 focus:border-transparent transition-shadow"
                     placeholder="Familiyangiz" value="<?php echo htmlspecialchars($_POST['last_name'] ?? ''); ?>">
             </div>
 
@@ -203,7 +227,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                         </svg>
                     </div>
                     <input type="text" name="phone" id="phone" required
-                        class="block w-full pl-10 pr-3 py-2 input-h-44 border border-slate-200 rounded-xl text-slate-900 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-shadow"
+                        class="block w-full pl-10 pr-3 py-2 input-h-44 border border-slate-200 rounded-xl text-slate-900 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-green-600 focus:border-transparent transition-shadow"
                         placeholder="+998 (__) ___-__-__" value="<?php echo htmlspecialchars($_POST['phone'] ?? ''); ?>">
                 </div>
             </div>
@@ -218,7 +242,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                         </svg>
                     </div>
                     <input type="password" name="password" id="password" required minlength="6"
-                        class="block w-full pl-10 pr-10 py-2 input-h-44 border border-slate-200 rounded-xl text-slate-900 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-shadow"
+                        class="block w-full pl-10 pr-10 py-2 input-h-44 border border-slate-200 rounded-xl text-slate-900 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-green-600 focus:border-transparent transition-shadow"
                         placeholder="Parolni kiriting">
                     
                     <button type="button" class="togglePassword absolute inset-y-0 right-0 pr-3 flex items-center text-slate-400 hover:text-slate-600 focus:outline-none" data-target="password">
@@ -243,7 +267,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                         </svg>
                     </div>
                     <input type="password" name="password_repeat" id="password_repeat" required minlength="6"
-                        class="block w-full pl-10 pr-10 py-2 input-h-44 border border-slate-200 rounded-xl text-slate-900 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-shadow"
+                        class="block w-full pl-10 pr-10 py-2 input-h-44 border border-slate-200 rounded-xl text-slate-900 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-green-600 focus:border-transparent transition-shadow"
                         placeholder="Parolni qayta kiriting">
                     
                     <button type="button" class="togglePassword absolute inset-y-0 right-0 pr-3 flex items-center text-slate-400 hover:text-slate-600 focus:outline-none" data-target="password_repeat">
@@ -260,14 +284,14 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
             <!-- Submit Button -->
             <div class="pt-4">
-                <button type="submit" id="submitBtn" class="relative w-full flex justify-center py-2 px-4 border border-transparent rounded-xl shadow-sm text-sm font-semibold text-white bg-blue-600 hover:bg-blue-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-blue-500 transition-colors input-h-44 items-center overflow-hidden">
+                <button type="submit" id="submitBtn" class="relative w-full flex justify-center py-2 px-4 border border-transparent rounded-xl shadow-sm text-sm font-semibold text-white bg-[#064e3b] hover:bg-green-900 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-green-900 transition-colors input-h-44 items-center overflow-hidden">
                     <span id="btnText">Ro'yxatdan o'tish</span>
                     <div id="btnSpinner" class="spinner ml-2"></div>
                 </button>
             </div>
 
             <div class="text-center mt-4 text-sm text-slate-600">
-                Hisobingiz bormi? <a href="login.php" class="font-medium text-blue-600 hover:text-blue-500 transition-colors">Tizimga kirish</a>
+                Hisobingiz bormi? <a href="login.php" class="font-medium text-green-600 hover:text-green-500 transition-colors">Tizimga kirish</a>
             </div>
         </form>
         <?php endif; ?>

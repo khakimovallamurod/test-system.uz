@@ -19,10 +19,26 @@ function has_role($role) {
     return isset($_SESSION['user_role']) && $_SESSION['user_role'] === $role;
 }
 
+function generate_csrf_token() {
+    if (empty($_SESSION['csrf_token'])) {
+        $_SESSION['csrf_token'] = bin2hex(random_bytes(32));
+    }
+    return $_SESSION['csrf_token'];
+}
+
+function verify_csrf_token($token) {
+    if (empty($_SESSION['csrf_token']) || !hash_equals($_SESSION['csrf_token'], $token)) {
+        return false;
+    }
+    return true;
+}
+
 // Redirect based on role to prevent unauthorized access
 function check_role_access($required_role) {
     if (!has_role($required_role)) {
-        if (has_role('teacher')) {
+        if (has_role('admin')) {
+            header("Location: " . BASE_URL . "admin/dashboard.php");
+        } else if (has_role('teacher')) {
             header("Location: " . BASE_URL . "teacher/dashboard.php");
         } else if (has_role('user')) {
             header("Location: " . BASE_URL . "user/dashboard.php");

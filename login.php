@@ -4,11 +4,14 @@ require_once 'includes/auth.php';
 
 // Redirect if already logged in
 if (is_logged_in()) {
-    if (has_role('teacher')) {
+    if (has_role('admin')) {
+        header("Location: admin/dashboard.php");
+        exit;
+    } else if (has_role('teacher')) {
         header("Location: teacher/dashboard.php");
         exit;
     } else if (has_role('user')) {
-        header("Location: user/dashboard.php");
+        header("Location: index.php");
         exit;
     } else {
         // Invalid session (maybe from another localhost project)
@@ -26,23 +29,36 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     // Simulate some delay for loading animation demonstration if needed
     // sleep(1);
 
+    
+    if (!isset($_POST['csrf_token']) || !verify_csrf_token($_POST['csrf_token'])) {
+        $error = "Xavfsizlik xatosi (CSRF). Iltimos sahifani yangilang va qaytadan urinib ko'ring.";
+    } else {
+
     if (empty($phone) || empty($password)) {
         $error = 'Iltimos, telefon raqam va parolni kiriting.';
     } else {
-        $role = login_user($phone, $password, $db);
-        if ($role) {
-            if (isset($_POST['remember'])) {
-                // Set a long lived cookie here if needed in future
-            }
-            if ($role === 'teacher') {
-                header("Location: teacher/dashboard.php");
+            $user = $db->get_data_by_table('users', ['phone' => $phone]);
+
+            if ($user && isset($user['status']) && $user['status'] === 'blocked') {
+                $error = "Afsuski tizimga kirish imkonsiz, profil bloklangan!";
+            } else if ($user && md5($password) === $user['password']) {
+                $_SESSION['user_id'] = $user['id'];
+                $_SESSION['user_role'] = $user['role'];
+                $_SESSION['full_name'] = $user['last_name'] . ' ' . $user['first_name'];
+                
+                // Redirect based on role
+                if ($user['role'] === 'admin') {
+                    header("Location: admin/dashboard.php");
+                } elseif ($user['role'] === 'teacher') {
+                    header("Location: teacher/dashboard.php");
+                } else {
+                    header("Location: index.php");
+                }
+                exit;
             } else {
-                header("Location: user/dashboard.php");
+                $error = "Telefon raqam yoki parol noto'g'ri!";
             }
-            exit;
-        } else {
-            $error = 'Login yoki parol noto\'g\'ri.';
-        }
+    
     }
 }
 ?>
@@ -72,14 +88,14 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         .shape-1 {
             width: 400px;
             height: 400px;
-            background-color: #DBEAFE; /* Soft blue */
+            background-color: #dcfce7; /* Soft green */
             top: -100px;
             left: -100px;
         }
         .shape-2 {
             width: 500px;
             height: 500px;
-            background-color: #E0E7FF; /* Soft indigo */
+            background-color: #bbf7d0; /* Soft green */
             bottom: -150px;
             right: -100px;
         }
@@ -133,9 +149,17 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     <!-- Login Card -->
     <div class="login-card animate-fade-in bg-white w-full max-w-[500px] rounded-[24px] shadow-xl p-10 mx-4 relative z-10">
         
+        <!-- Back Button -->
+        <a href="index.php" class="absolute top-6 left-6 text-slate-400 hover:text-green-600 transition-colors flex items-center gap-2 text-sm font-medium">
+            <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" class="w-4 h-4">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M10.5 19.5L3 12m0 0l7.5-7.5M3 12h18" />
+            </svg>
+            Bosh sahifa
+        </a>
+
         <!-- Logo & Header -->
-        <div class="text-center mb-8">
-            <div class="inline-flex items-center justify-center w-16 h-16 rounded-2xl bg-blue-50 text-blue-600 mb-4">
+        <div class="text-center mb-8 mt-4">
+            <div class="inline-flex items-center justify-center w-16 h-16 rounded-2xl bg-green-50 text-green-600 mb-4">
                 <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" class="w-8 h-8">
                   <path stroke-linecap="round" stroke-linejoin="round" d="M4.26 10.147a60.436 60.436 0 00-.491 6.347A48.627 48.627 0 0112 20.904a48.627 48.627 0 018.232-4.41 60.46 60.46 0 00-.491-6.347m-15.482 0a50.57 50.57 0 00-2.658-.813A59.905 59.905 0 0112 3.493a59.902 59.902 0 0110.399 5.84c-.896.248-1.783.52-2.658.814m-15.482 0A50.697 50.697 0 0112 13.489a50.702 50.702 0 017.74-3.342M6.75 15a.75.75 0 100-1.5.75.75 0 000 1.5zm0 0v-3.675A55.378 55.378 0 0112 8.443m-7.007 11.55A5.981 5.981 0 006.75 15.75v-1.5" />
                 </svg>
@@ -155,6 +179,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
         <!-- Form -->
         <form id="loginForm" method="POST" action="login.php" class="space-y-5">
+                    <input type="hidden" name="csrf_token" value="<?php echo generate_csrf_token(); ?>">
             
             <!-- Phone Input -->
             <div>
@@ -166,7 +191,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                         </svg>
                     </div>
                     <input type="text" name="phone" id="phone" required
-                        class="block w-full pl-10 pr-3 py-2 input-h-44 border border-slate-200 rounded-xl text-slate-900 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-shadow"
+                        class="block w-full pl-10 pr-3 py-2 input-h-44 border border-slate-200 rounded-xl text-slate-900 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-green-600 focus:border-transparent transition-shadow"
                         placeholder="+998 (__) ___-__-__" value="<?php echo htmlspecialchars($_POST['phone'] ?? ''); ?>">
                 </div>
             </div>
@@ -181,7 +206,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                         </svg>
                     </div>
                     <input type="password" name="password" id="password" required
-                        class="block w-full pl-10 pr-10 py-2 input-h-44 border border-slate-200 rounded-xl text-slate-900 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-shadow"
+                        class="block w-full pl-10 pr-10 py-2 input-h-44 border border-slate-200 rounded-xl text-slate-900 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-green-600 focus:border-transparent transition-shadow"
                         placeholder="Parolingizni kiriting">
                     
                     <button type="button" id="togglePassword" class="absolute inset-y-0 right-0 pr-3 flex items-center text-slate-400 hover:text-slate-600 focus:outline-none">
@@ -199,21 +224,21 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             <!-- Options -->
             <div class="flex items-center justify-between mt-4">
                 <div class="flex items-center">
-                    <input id="remember" name="remember" type="checkbox" class="h-4 w-4 text-blue-600 focus:ring-blue-500 border-slate-300 rounded cursor-pointer">
+                    <input id="remember" name="remember" type="checkbox" class="h-4 w-4 text-green-600 focus:ring-green-500 border-slate-300 rounded cursor-pointer">
                     <label for="remember" class="ml-2 block text-sm text-slate-600 cursor-pointer">Eslab qolish</label>
                 </div>
             </div>
 
             <!-- Submit Button -->
             <div class="pt-2">
-                <button type="submit" id="submitBtn" class="relative w-full flex justify-center py-2 px-4 border border-transparent rounded-xl shadow-sm text-sm font-semibold text-white bg-blue-600 hover:bg-blue-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-blue-500 transition-colors input-h-44 items-center overflow-hidden">
+                <button type="submit" id="submitBtn" class="relative w-full flex justify-center py-2 px-4 border border-transparent rounded-xl shadow-sm text-sm font-semibold text-white bg-[#064e3b] hover:bg-green-900 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-green-900 transition-colors input-h-44 items-center overflow-hidden">
                     <span id="btnText">Tizimga kirish</span>
                     <div id="btnSpinner" class="spinner ml-2"></div>
                 </button>
             </div>
             
             <div class="text-center mt-4 text-sm text-slate-600">
-                Hisobingiz yo'qmi? <a href="register.php" class="font-medium text-blue-600 hover:text-blue-500 transition-colors">Ro'yxatdan o'tish</a>
+                Hisobingiz yo'qmi? <a href="register.php" class="font-medium text-green-600 hover:text-green-500 transition-colors">Ro'yxatdan o'tish</a>
             </div>
         </form>
     </div>

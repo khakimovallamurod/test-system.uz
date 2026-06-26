@@ -1,6 +1,7 @@
 <?php
 // config.php
 session_start();
+date_default_timezone_set('Asia/Tashkent');
 
 class Database {
     private $host = 'localhost';
@@ -17,59 +18,68 @@ class Database {
         mysqli_set_charset($this->link, 'utf8mb4');
     }
 
-    public function query($query) {
+        public function query($query) {
         return mysqli_query($this->link, $query);
     }
 
     public function get_data_by_table($table, $arr, $con = 'no') {
-        $sql = "SELECT * FROM " . $table . " WHERE ";
+        $table = mysqli_real_escape_string($this->link, $table);
+        $sql = "SELECT * FROM `" . $table . "` WHERE ";
         $t = '';
         $i = 0;
         $n = count($arr);
         foreach ($arr as $key => $val) {
+            $key = mysqli_real_escape_string($this->link, $key);
+            $val = mysqli_real_escape_string($this->link, $val);
             $i++;
             if ($i == $n) {
-                $t .= "$key = '$val'";
+                $t .= "`$key` = '$val'";
             } else {
-                $t .= "$key = '$val' AND ";
+                $t .= "`$key` = '$val' AND ";
             }
         }
         $sql .= $t;
         if ($con != 'no') {
             $sql .= " " . $con;
         }
-        return mysqli_fetch_assoc($this->query($sql));
+        $res = $this->query($sql);
+        return $res ? mysqli_fetch_assoc($res) : null;
     }
 
     public function get_data_by_table_all($table, $con = 'no') {
-        $sql = "SELECT * FROM " . $table;
+        $table = mysqli_real_escape_string($this->link, $table);
+        $sql = "SELECT * FROM `" . $table . "`";
         if ($con != 'no') {
             $sql .= " " . $con;
         }
         $result = $this->query($sql);
         $data = [];
-        while ($row = mysqli_fetch_assoc($result)) {
-            $data[] = $row;
+        if ($result) {
+            while ($row = mysqli_fetch_assoc($result)) {
+                $data[] = $row;
+            }
         }
         return $data;
     }
 
     public function insert($table, $arr) {
-        $sql = "INSERT INTO " . $table . " ";
+        $table = mysqli_real_escape_string($this->link, $table);
+        $sql = "INSERT INTO `" . $table . "` ";
         $t1 = '';
         $t2 = '';
         $i = 0;
         $n = count($arr);
 
         foreach ($arr as $key => $val) {
-            $val = mysqli_real_escape_string($this->link, $val);
+            $key = mysqli_real_escape_string($this->link, $key);
+            $val = $val !== null ? mysqli_real_escape_string($this->link, $val) : null;
             $i++;
             if ($i == $n) {
-                $t1 .= $key;
-                $t2 .= "'" . $val . "'";
+                $t1 .= "`$key`";
+                $t2 .= $val !== null ? "'" . $val . "'" : "NULL";
             } else {
-                $t1 .= $key . ', ';
-                $t2 .= "'" . $val . "', ";
+                $t1 .= "`$key`, ";
+                $t2 .= $val !== null ? "'" . $val . "', " : "NULL, ";
             }
         }
 
@@ -83,18 +93,22 @@ class Database {
     }
 
     public function update($table, $arr, $con = 'no') {
-        $sql = "UPDATE " . $table . " SET ";
+        $table = mysqli_real_escape_string($this->link, $table);
+        $sql = "UPDATE `" . $table . "` SET ";
         $t = '';
         $i = 0;
         $n = count($arr);
 
         foreach ($arr as $key => $val) {
-            $val = mysqli_real_escape_string($this->link, $val);
+            $key = mysqli_real_escape_string($this->link, $key);
+            $val = $val !== null ? mysqli_real_escape_string($this->link, $val) : null;
             $i++;
+            
+            $val_str = $val !== null ? "'" . $val . "'" : "NULL";
             if ($i == $n) {
-                $t .= "$key = '$val'";
+                $t .= "`$key` = " . $val_str;
             } else {
-                $t .= "$key = '$val', ";
+                $t .= "`$key` = " . $val_str . ", ";
             }
         }
 
@@ -108,13 +122,13 @@ class Database {
     }
 
     public function delete($table, $con = 'no') {
-        $sql = "DELETE FROM " . $table;
+        $table = mysqli_real_escape_string($this->link, $table);
+        $sql = "DELETE FROM `" . $table . "`";
         if ($con != 'no') {
             $sql .= " WHERE " . $con;
         }
         return $this->query($sql);
     }
-
     public function escape($val) {
         return mysqli_real_escape_string($this->link, $val);
     }
