@@ -58,7 +58,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             } else {
                 $error = "Telefon raqam yoki parol noto'g'ri!";
             }
-    
+        }
     }
 }
 ?>
