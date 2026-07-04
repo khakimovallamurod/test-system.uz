@@ -298,6 +298,24 @@ function tab_class($current_tab, $tab_name) {
                 </ul>
             </div>
 
+            <?php
+            // Foydalanuvchi hech bo'lmasa bir marta test ishlagan bo'lsa — sertifikat tugmasini ko'rsat
+            $user_has_results = $db->query("SELECT COUNT(*) as cnt FROM test_results tr JOIN tests t ON tr.test_id = t.id WHERE t.contest_id = $contest_id AND tr.user_id = $user_id");
+            $user_result_row = $user_has_results ? mysqli_fetch_assoc($user_has_results) : null;
+            $user_has_any_result = $user_result_row && $user_result_row['cnt'] > 0;
+            ?>
+            <?php if ($user_has_any_result): ?>
+            <div class="mt-6 bg-gradient-to-r from-yellow-500/10 to-amber-500/10 border border-yellow-500/30 rounded-2xl p-6 flex flex-col sm:flex-row items-center justify-between gap-4">
+                <div>
+                    <h3 class="text-yellow-400 font-bold text-lg mb-1"><i class="fas fa-certificate mr-2"></i> Sertifikat mavjud!</h3>
+                    <p class="text-slate-400 text-sm">Siz bu tanlovda qatnashgansiz. Sertifikatingizni ko'ring va yuklab oling.</p>
+                </div>
+                <a href="certificate.php?contest_id=<?php echo $contest_id; ?>" class="shrink-0 inline-flex items-center gap-2 px-8 py-3 bg-gradient-to-r from-yellow-500 to-amber-500 hover:from-yellow-400 hover:to-amber-400 text-white font-bold rounded-xl transition-all shadow-[0_0_20px_rgba(234,179,8,0.3)]">
+                    <i class="fas fa-download"></i> Sertifikatni olish
+                </a>
+            </div>
+            <?php endif; ?>
+
         <?php elseif ($tab === 'ranking'): ?>
             <h2 class="text-2xl font-bold text-white mb-6">Natijalar Reytingi</h2>
             <div class="glass-panel rounded-2xl overflow-hidden border border-white/5">

@@ -119,11 +119,15 @@ foreach ($question_answers as $qa) {
     $db->insert('test_answers', $insert_data);
 }
 
+$contest_id_for_response = (int)($test_info['contest_id'] ?? 0);
+
 echo json_encode([
     'status' => 'success',
     'correct_count' => $correct_count,
     'total_questions' => $total_questions,
-    'percentage' => $percentage
+    'percentage' => $percentage,
+    'contest_id' => $contest_id_for_response,
+    'test_id' => $test_id
 ]);
 exit;
 ?>

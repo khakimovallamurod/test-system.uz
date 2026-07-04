@@ -403,26 +403,31 @@ if ($time_per_question < 1) $time_per_question = 10; // Fallback
             let colorClass = '';
             let titleText = '';
             let subtitleText = '';
-            let lottieUrl = ''; // We will use Lottie JSON URLs
+            let lottieUrl = '';
 
             const perc = data.percentage;
+            const contestId = data.contest_id || 0;
+            const testId = data.test_id || 0;
 
             if (perc >= 80) {
                 colorClass = 'text-brand-400 result-green';
                 titleText = 'Ajoyib natija! 🏆';
                 subtitleText = 'Siz haqiqiy chempionsiz!';
-                lottieUrl = 'https://assets2.lottiefiles.com/packages/lf20_touohxv0.json'; // Confetti / Trophy
+                lottieUrl = 'https://assets2.lottiefiles.com/packages/lf20_touohxv0.json';
             } else if (perc >= 50) {
                 colorClass = 'text-yellow-400 result-yellow';
                 titleText = 'Yaxshi natija! 👍';
                 subtitleText = 'Lekin yanada yuqori cho\'qqilarni zabt eta olasiz!';
-                lottieUrl = 'https://assets3.lottiefiles.com/packages/lf20_jmejybvu.json'; // Good / Neutral
+                lottieUrl = 'https://assets3.lottiefiles.com/packages/lf20_jmejybvu.json';
             } else {
                 colorClass = 'text-red-400 result-red';
                 titleText = 'Afsuski... 😔';
                 subtitleText = 'Yetarli ball to\'play olmadingiz. Keyingi safar albatta o\'xshaydi!';
-                lottieUrl = 'https://assets5.lottiefiles.com/packages/lf20_tl52xzvn.json'; // Sad / Crying
+                lottieUrl = 'https://assets5.lottiefiles.com/packages/lf20_tl52xzvn.json';
             }
+
+            const contestUrl = contestId ? `contest_detail.php?id=${contestId}` : 'index.php';
+            const certUrl = contestId ? `certificate.php?contest_id=${contestId}` : '#';
 
             Swal.fire({
                 customClass: {
@@ -434,14 +439,20 @@ if ($time_per_question < 1) $time_per_question = 10; // Fallback
                     <p class="text-white font-bold text-xl mb-2">${data.correct_count} ta to'g'ri / ${data.total_questions} ta savol</p>
                     <p class="text-slate-400 text-sm mb-6">${subtitleText}</p>
                     
-                    <a href="index.php" class="inline-block w-full py-4 bg-white/10 hover:bg-white/20 text-white font-bold rounded-2xl transition-all border border-white/20">
-                        Asosiy sahifaga qaytish
-                    </a>
+                    <div class="flex flex-col gap-3">
+                        <a href="${certUrl}" class="inline-flex items-center justify-center gap-2 w-full py-4 bg-gradient-to-r from-yellow-500 to-amber-500 hover:from-yellow-400 hover:to-amber-400 text-white font-bold rounded-2xl transition-all shadow-[0_0_20px_rgba(234,179,8,0.3)]">
+                            <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4M7.835 4.697a3.42 3.42 0 001.946-.806 3.42 3.42 0 014.438 0 3.42 3.42 0 001.946.806 3.42 3.42 0 013.138 3.138 3.42 3.42 0 00.806 1.946 3.42 3.42 0 010 4.438 3.42 3.42 0 00-.806 1.946 3.42 3.42 0 01-3.138 3.138 3.42 3.42 0 00-1.946.806 3.42 3.42 0 01-4.438 0 3.42 3.42 0 00-1.946-.806 3.42 3.42 0 01-3.138-3.138 3.42 3.42 0 00-.806-1.946 3.42 3.42 0 010-4.438 3.42 3.42 0 00.806-1.946 3.42 3.42 0 013.138-3.138z" /></svg>
+                            Sertifikatni ko'rish va yuklab olish
+                        </a>
+                        <a href="${contestUrl}" class="inline-flex items-center justify-center gap-2 w-full py-4 bg-white/10 hover:bg-white/20 text-white font-bold rounded-2xl transition-all border border-white/20">
+                            <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 17l-5-5m0 0l5-5m-5 5h12" /></svg>
+                            Tanlovga qaytish
+                        </a>
+                    </div>
                 `,
                 showConfirmButton: false,
                 allowOutsideClick: false,
                 didOpen: () => {
-                    // Load lottie
                     lottie.loadAnimation({
                         container: document.getElementById('lottie-anim'),
                         renderer: 'svg',
