@@ -19,8 +19,7 @@ $contests_query = "SELECT * FROM contests
                                  COALESCE(end_time, '23:59:59')
                              )
                      )
-                   ORDER BY TIMESTAMP(date, start_time) ASC
-                   LIMIT 6";
+                   ORDER BY TIMESTAMP(date, start_time) ASC";
 $result = $db->query($contests_query);
 $contests = [];
 if($result) {
@@ -93,6 +92,13 @@ if ($is_logged_in) {
             color: #f8fafc;
             cursor: none; /* Hide default cursor */
             overflow-x: hidden;
+            /* Extra padding for mobile bottom nav */
+            padding-bottom: env(safe-area-inset-bottom);
+        }
+        @media (max-width: 768px) {
+            body {
+                padding-bottom: calc(4rem + env(safe-area-inset-bottom));
+            }
         }
 
         /* Custom Cursor */
@@ -177,7 +183,7 @@ if ($is_logged_in) {
     </div>
 
     <!-- Navbar -->
-    <nav class="fixed top-0 w-full z-50 glass-panel border-b border-white/5 transition-all duration-300" id="navbar">
+    <nav class="fixed top-0 w-full z-40 glass-panel border-b border-white/5 transition-all duration-300" id="navbar">
         <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
             <div class="flex items-center justify-between h-20">
                 <!-- Logo -->
@@ -200,13 +206,13 @@ if ($is_logged_in) {
                 </div>
 
                 <!-- Action Button -->
-                <div class="flex items-center">
+                <div class="flex items-center gap-4">
                     <?php if ($is_logged_in): ?>
-                        <div class="relative group">
-                            <button class="hover-target inline-flex items-center justify-center px-3 py-2 sm:px-4 sm:py-2 border border-brand-500/30 rounded-xl text-xs sm:text-sm font-bold text-white bg-white/5 hover:bg-white/10 transition-all">
-                                <i class="fas fa-user-circle text-brand-400 text-base sm:text-lg sm:mr-2"></i>
-                                <span class="hidden sm:inline"><?php echo htmlspecialchars($_SESSION['full_name'] ?? 'Profil'); ?></span>
-                                <i class="fas fa-chevron-down ml-2 text-[10px] sm:text-xs text-slate-400"></i>
+                        <div class="relative group hidden sm:block">
+                            <button class="hover-target inline-flex items-center justify-center px-4 py-2 border border-brand-500/30 rounded-xl text-sm font-bold text-white bg-white/5 hover:bg-white/10 transition-all">
+                                <i class="fas fa-user-circle text-brand-400 text-lg mr-2"></i>
+                                <span><?php echo htmlspecialchars($_SESSION['full_name'] ?? 'Profil'); ?></span>
+                                <i class="fas fa-chevron-down ml-2 text-xs text-slate-400"></i>
                             </button>
                             <div class="absolute right-0 mt-2 w-48 rounded-xl shadow-lg bg-dark-900 border border-white/10 opacity-0 invisible group-hover:opacity-100 group-hover:visible transition-all duration-200 transform origin-top-right z-50">
                                 <div class="py-1 rounded-xl glass-panel">
@@ -221,8 +227,12 @@ if ($is_logged_in) {
                                 </div>
                             </div>
                         </div>
+                        <!-- Mobile User Avatar Only -->
+                        <a href="<?php echo $dashboard_url; ?>" class="sm:hidden w-10 h-10 rounded-full border border-brand-500/50 flex items-center justify-center bg-brand-500/10 text-brand-400">
+                            <i class="fas fa-user text-lg"></i>
+                        </a>
                     <?php else: ?>
-                        <a href="login.php" class="hover-target inline-flex items-center justify-center px-6 py-2.5 border border-brand-500/50 rounded-full text-sm font-bold text-white hover:bg-brand-500/10 transition-all shadow-[0_0_15px_rgba(34,197,94,0.15)] hover:shadow-[0_0_25px_rgba(34,197,94,0.3)]">
+                        <a href="login.php" class="hover-target inline-flex items-center justify-center px-6 py-2 sm:py-2.5 border border-brand-500/50 rounded-full text-xs sm:text-sm font-bold text-white hover:bg-brand-500/10 transition-all shadow-[0_0_15px_rgba(34,197,94,0.15)] hover:shadow-[0_0_25px_rgba(34,197,94,0.3)]">
                             Kirish <span class="hidden sm:inline">&nbsp;/ Ro'yxatdan o'tish</span>
                         </a>
                     <?php endif; ?>
@@ -230,6 +240,75 @@ if ($is_logged_in) {
             </div>
         </div>
     </nav>
+
+    <!-- Mobile Bottom Navigation -->
+    <div class="md:hidden fixed bottom-0 left-0 w-full z-40 glass-panel border-t border-white/10" style="padding-bottom: env(safe-area-inset-bottom);">
+        <div class="flex justify-around items-center h-16 px-2">
+            <a href="#" class="flex flex-col items-center justify-center w-full h-full text-brand-400 hover:text-brand-300 transition-colors">
+                <i class="fas fa-home text-xl mb-1"></i>
+                <span class="text-[10px] font-medium">Asosiy</span>
+            </a>
+            <a href="#contests" class="flex flex-col items-center justify-center w-full h-full text-slate-400 hover:text-white transition-colors">
+                <i class="fas fa-trophy text-xl mb-1"></i>
+                <span class="text-[10px] font-medium">Tanlovlar</span>
+            </a>
+            <a href="results.php" class="flex flex-col items-center justify-center w-full h-full text-slate-400 hover:text-white transition-colors">
+                <i class="fas fa-chart-bar text-xl mb-1"></i>
+                <span class="text-[10px] font-medium">Natijalar</span>
+            </a>
+            <button id="mobile-menu-btn" class="flex flex-col items-center justify-center w-full h-full text-slate-400 hover:text-white transition-colors">
+                <i class="fas fa-bars text-xl mb-1"></i>
+                <span class="text-[10px] font-medium">Menyu</span>
+            </button>
+        </div>
+    </div>
+
+    <!-- Mobile Fullscreen Drawer Menu -->
+    <div id="mobile-menu" class="fixed inset-0 z-50 bg-dark-950/95 backdrop-blur-xl transform translate-x-full transition-transform duration-300 flex flex-col md:hidden">
+        <div class="flex items-center justify-between p-6 border-b border-white/10 mt-safe">
+            <div class="flex items-center gap-3">
+                <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-brand-400 to-blue-500 flex items-center justify-center text-white">
+                    <i class="fas fa-layer-group text-xl"></i>
+                </div>
+                <span class="font-black text-xl text-white">Menyu</span>
+            </div>
+            <button id="close-menu-btn" class="text-slate-400 hover:text-white p-2 text-2xl w-10 h-10 flex items-center justify-center rounded-full bg-white/5 active:bg-white/10">
+                <i class="fas fa-times"></i>
+            </button>
+        </div>
+        <div class="flex-1 overflow-y-auto p-6 flex flex-col gap-3">
+            <a href="#" class="mobile-nav-link flex items-center gap-4 text-lg font-bold text-white p-4 rounded-2xl bg-white/5 border border-white/5 active:bg-brand-500/20 active:border-brand-500/50 transition-all">
+                <div class="w-10 h-10 rounded-full bg-brand-500/20 text-brand-400 flex items-center justify-center"><i class="fas fa-home text-lg"></i></div> Bosh sahifa
+            </a>
+            <a href="#contests" class="mobile-nav-link flex items-center gap-4 text-lg font-bold text-white p-4 rounded-2xl bg-white/5 border border-white/5 active:bg-yellow-500/20 active:border-yellow-500/50 transition-all">
+                <div class="w-10 h-10 rounded-full bg-yellow-500/20 text-yellow-400 flex items-center justify-center"><i class="fas fa-trophy text-lg"></i></div> Tanlovlar
+            </a>
+            <a href="#" class="mobile-nav-link flex items-center gap-4 text-lg font-bold text-white p-4 rounded-2xl bg-white/5 border border-white/5 active:bg-purple-500/20 active:border-purple-500/50 transition-all">
+                <div class="w-10 h-10 rounded-full bg-purple-500/20 text-purple-400 flex items-center justify-center"><i class="fas fa-file-alt text-lg"></i></div> Test ishlash
+            </a>
+            <a href="results.php" class="mobile-nav-link flex items-center gap-4 text-lg font-bold text-white p-4 rounded-2xl bg-white/5 border border-white/5 active:bg-blue-500/20 active:border-blue-500/50 transition-all">
+                <div class="w-10 h-10 rounded-full bg-blue-500/20 text-blue-400 flex items-center justify-center"><i class="fas fa-chart-bar text-lg"></i></div> Natijalar
+            </a>
+            <a href="#" class="mobile-nav-link flex items-center gap-4 text-lg font-bold text-white p-4 rounded-2xl bg-white/5 border border-white/5 active:bg-slate-500/20 active:border-slate-500/50 transition-all">
+                <div class="w-10 h-10 rounded-full bg-slate-500/20 text-slate-400 flex items-center justify-center"><i class="fas fa-info-circle text-lg"></i></div> Haqida
+            </a>
+            
+            <div class="mt-auto pt-6">
+                <?php if ($is_logged_in): ?>
+                    <a href="<?php echo $dashboard_url; ?>" class="mobile-nav-link mb-3 flex items-center justify-center gap-3 text-lg font-bold text-dark-950 p-4 rounded-2xl bg-brand-500 active:bg-brand-600 transition-all shadow-[0_0_20px_rgba(34,197,94,0.3)]">
+                        <i class="fas fa-user-circle"></i> Mening profilim
+                    </a>
+                    <a href="logout.php" class="flex items-center justify-center gap-3 text-lg font-bold text-red-400 p-4 rounded-2xl bg-red-500/10 border border-red-500/20 active:bg-red-500/20 transition-all">
+                        <i class="fas fa-sign-out-alt"></i> Tizimdan chiqish
+                    </a>
+                <?php else: ?>
+                    <a href="login.php" class="mobile-nav-link flex items-center justify-center gap-3 text-lg font-bold text-dark-950 p-4 rounded-2xl bg-brand-500 active:bg-brand-600 transition-all shadow-[0_0_20px_rgba(34,197,94,0.3)]">
+                        <i class="fas fa-sign-in-alt"></i> Tizimga kirish
+                    </a>
+                <?php endif; ?>
+            </div>
+        </div>
+    </div>
 
     <!-- Hero Section -->
     <div class="relative pt-32 pb-20 lg:pt-48 lg:pb-32 overflow-hidden z-10">
@@ -600,6 +679,29 @@ if ($is_logged_in) {
         }
         
         document.addEventListener('DOMContentLoaded', initCountdowns);
+
+        // Mobile Menu Drawer Logic
+        const mobileMenuBtn = document.getElementById('mobile-menu-btn');
+        const closeMenuBtn = document.getElementById('close-menu-btn');
+        const mobileMenu = document.getElementById('mobile-menu');
+        const mobileNavLinks = document.querySelectorAll('.mobile-nav-link');
+
+        function openMenu() {
+            mobileMenu.classList.remove('translate-x-full');
+            document.body.style.overflow = 'hidden';
+        }
+
+        function closeMenu() {
+            mobileMenu.classList.add('translate-x-full');
+            document.body.style.overflow = '';
+        }
+
+        if(mobileMenuBtn) mobileMenuBtn.addEventListener('click', openMenu);
+        if(closeMenuBtn) closeMenuBtn.addEventListener('click', closeMenu);
+        
+        mobileNavLinks.forEach(link => {
+            link.addEventListener('click', closeMenu);
+        });
     </script>
 </body>
 </html>

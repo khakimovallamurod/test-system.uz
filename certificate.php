@@ -54,6 +54,12 @@ $total_questions = (int)$results['total_questions'];
 $percentage      = $total_questions > 0 ? round(($total_score / $total_questions) * 100) : 0;
 $last_attempt    = $results['last_attempt'] ?? date('Y-m-d H:i:s');
 
+if ($percentage < 55) {
+    $_SESSION['flash_error'] = "Sertifikat olish uchun kamida 55% to'plash kerak!";
+    header("Location: contest_detail.php?id=$contest_id");
+    exit;
+}
+
 // Ism familya
 $full_name  = trim($user['last_name'] . ' ' . $user['first_name']);
 $issue_date = date('d.m.Y', strtotime($last_attempt));

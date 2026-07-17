@@ -195,7 +195,28 @@ function tab_class($current_tab, $tab_name) {
     </nav>
 
     <!-- Content -->
-    <main class="flex-1 relative z-10 max-w-4xl mx-auto w-full px-4 py-8 sm:py-12">
+    <main class="flex-1 relative z-10 max-w-4xl mx-auto w-full px-4 py-8 sm:py-12 pb-24 sm:pb-12">
+        <?php if (isset($_SESSION['flash_error'])): ?>
+            <script>
+                document.addEventListener('DOMContentLoaded', function() {
+                    const Toast = Swal.mixin({
+                        toast: true,
+                        position: 'top-end',
+                        showConfirmButton: false,
+                        timer: 4000,
+                        timerProgressBar: true,
+                        background: '#1e293b',
+                        color: '#fff'
+                    });
+                    Toast.fire({
+                        icon: 'error',
+                        title: '<?php echo addslashes(htmlspecialchars($_SESSION['flash_error'])); ?>'
+                    });
+                });
+            </script>
+            <?php unset($_SESSION['flash_error']); ?>
+        <?php endif; ?>
+
         <div class="glass-panel p-6 sm:p-8 md:p-12 rounded-2xl sm:rounded-3xl mb-6 sm:mb-8 border border-white/10 shadow-2xl relative overflow-hidden">
             <!-- Decorative icon -->
             <i class="fas fa-trophy absolute -right-10 -bottom-10 text-[100px] sm:text-[150px] text-white/[0.02] transform rotate-12"></i>
@@ -310,21 +331,42 @@ function tab_class($current_tab, $tab_name) {
             </div>
 
             <?php
-            // Foydalanuvchi hech bo'lmasa bir marta test ishlagan bo'lsa — sertifikat tugmasini ko'rsat
-            $user_has_results = $db->query("SELECT COUNT(*) as cnt FROM test_results tr JOIN tests t ON tr.test_id = t.id WHERE t.contest_id = $contest_id AND tr.user_id = $user_id");
-            $user_result_row = $user_has_results ? mysqli_fetch_assoc($user_has_results) : null;
-            $user_has_any_result = $user_result_row && $user_result_row['cnt'] > 0;
+            // Foydalanuvchi test ishlaganmi?
+            $user_has_results_q = "
+                SELECT SUM(tr.score) as total_score, SUM(tr.total) as total_questions, COUNT(DISTINCT tr.test_id) as tests_taken
+                FROM test_results tr 
+                JOIN tests t ON tr.test_id = t.id 
+                WHERE t.contest_id = $contest_id AND tr.user_id = $user_id
+            ";
+            $res_user_res = $db->query($user_has_results_q);
+            $user_result_row = $res_user_res ? mysqli_fetch_assoc($res_user_res) : null;
+            $user_has_any_result = $user_result_row && $user_result_row['tests_taken'] > 0;
+            
+            if ($user_has_any_result) {
+                $total_score = (int)$user_result_row['total_score'];
+                $total_questions = (int)$user_result_row['total_questions'];
+                $percentage = $total_questions > 0 ? round(($total_score / $total_questions) * 100) : 0;
+            }
             ?>
             <?php if ($user_has_any_result): ?>
-            <div class="mt-6 bg-gradient-to-r from-yellow-500/10 to-amber-500/10 border border-yellow-500/30 rounded-2xl p-6 flex flex-col sm:flex-row items-center justify-between gap-4">
-                <div>
-                    <h3 class="text-yellow-400 font-bold text-lg mb-1"><i class="fas fa-certificate mr-2"></i> Sertifikat mavjud!</h3>
-                    <p class="text-slate-400 text-sm">Siz bu tanlovda qatnashgansiz. Sertifikatingizni ko'ring va yuklab oling.</p>
+                <?php if ($percentage >= 55): ?>
+                <div class="mt-6 bg-gradient-to-r from-yellow-500/10 to-amber-500/10 border border-yellow-500/30 rounded-2xl p-6 flex flex-col sm:flex-row items-center justify-between gap-4">
+                    <div>
+                        <h3 class="text-yellow-400 font-bold text-lg mb-1"><i class="fas fa-certificate mr-2"></i> Sertifikat mavjud!</h3>
+                        <p class="text-slate-400 text-sm">Siz bu tanlovda qatnashgansiz. Sertifikatingizni ko'ring va yuklab oling. O'rtacha natijangiz: <strong class="text-white"><?php echo $percentage; ?>%</strong></p>
+                    </div>
+                    <a href="certificate.php?contest_id=<?php echo $contest_id; ?>" class="shrink-0 inline-flex items-center gap-2 px-8 py-3 bg-gradient-to-r from-yellow-500 to-amber-500 hover:from-yellow-400 hover:to-amber-400 text-white font-bold rounded-xl transition-all shadow-[0_0_20px_rgba(234,179,8,0.3)]">
+                        <i class="fas fa-download"></i> Sertifikatni olish
+                    </a>
                 </div>
-                <a href="certificate.php?contest_id=<?php echo $contest_id; ?>" class="shrink-0 inline-flex items-center gap-2 px-8 py-3 bg-gradient-to-r from-yellow-500 to-amber-500 hover:from-yellow-400 hover:to-amber-400 text-white font-bold rounded-xl transition-all shadow-[0_0_20px_rgba(234,179,8,0.3)]">
-                    <i class="fas fa-download"></i> Sertifikatni olish
-                </a>
-            </div>
+                <?php else: ?>
+                <div class="mt-6 bg-slate-800/50 border border-slate-700 rounded-2xl p-6 flex flex-col sm:flex-row items-center justify-between gap-4">
+                    <div>
+                        <h3 class="text-slate-300 font-bold text-lg mb-1"><i class="fas fa-lock mr-2"></i> Sertifikat yopiq</h3>
+                        <p class="text-slate-400 text-sm">Sertifikat olish uchun kamida 55% natija ko'rsatishingiz kerak. Sizning natijangiz: <strong class="text-red-400"><?php echo $percentage; ?>%</strong></p>
+                    </div>
+                </div>
+                <?php endif; ?>
             <?php endif; ?>
 
         <?php elseif ($tab === 'ranking'): ?>
