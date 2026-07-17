@@ -79,6 +79,19 @@ if ($q_result) {
         $correct_opt_id = $correct_opt_row ? $correct_opt_row['id'] : 0;
         
         $user_opt_id = isset($user_answers[$q_id]) ? (int)$user_answers[$q_id] : 0;
+
+        // Yuborilgan variant aynan joriy savolga tegishli bo'lishi shart.
+        // Tekshiruv A/B/C/D harfiga emas, bazadagi o'zgarmas option ID ga bog'langan.
+        if ($user_opt_id > 0) {
+            $selected_option = $db->get_data_by_table('options', [
+                'id' => $user_opt_id,
+                'question_id' => $q_id
+            ]);
+            if (!$selected_option) {
+                $user_opt_id = 0;
+            }
+        }
+
         $is_correct = ($user_opt_id === (int)$correct_opt_id) ? 1 : 0;
         
         if ($is_correct) {

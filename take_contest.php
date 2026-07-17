@@ -72,7 +72,10 @@ if($q_result) {
         $q_id = $row['id'];
         
         // Fetch options for this question
-        $opt_query = "SELECT id, option_text FROM options WHERE question_id = $q_id ORDER BY id ASC";
+        // Har bir urinishda variantlar joylashuvini alohida aralashtiramiz.
+        // Brauzer javob harfini emas, option ID sini yuboradi, shuning uchun
+        // to'g'ri javob A/B/C/D pozitsiyasi o'zgarsa ham xato hisoblanmaydi.
+        $opt_query = "SELECT id, option_text FROM options WHERE question_id = $q_id ORDER BY RAND()";
         $opt_result = $db->query($opt_query);
         $options = [];
         if ($opt_result) {
