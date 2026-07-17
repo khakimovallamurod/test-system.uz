@@ -17,13 +17,27 @@
             <span class="absolute top-0 right-0 block h-2 w-2 rounded-full bg-red-500 ring-2 ring-white"></span>
         </button>
         
-        <div class="flex items-center space-x-3 pl-4 border-l border-slate-200">
-            <div class="w-8 h-8 rounded-full bg-[#064e3b] text-white flex items-center justify-center font-bold text-sm">
-                <?php echo strtoupper(substr($_SESSION['full_name'] ?? 'U', 0, 1)); ?>
-            </div>
-            <div class="hidden sm:block">
-                <div class="text-sm font-semibold text-slate-700 leading-tight"><?php echo htmlspecialchars($_SESSION['full_name'] ?? 'Foydalanuvchi'); ?></div>
-                <div class="text-xs text-slate-500 capitalize"><?php echo htmlspecialchars($_SESSION['user_role'] ?? 'user'); ?></div>
+        <div class="relative group">
+            <button class="flex items-center space-x-3 pl-4 border-l border-slate-200 focus:outline-none">
+                <div class="w-8 h-8 rounded-full bg-[#064e3b] text-white flex items-center justify-center font-bold text-sm">
+                    <?php echo strtoupper(substr($_SESSION['full_name'] ?? 'U', 0, 1)); ?>
+                </div>
+                <div class="hidden sm:block text-left">
+                    <div class="text-sm font-semibold text-slate-700 leading-tight"><?php echo htmlspecialchars($_SESSION['full_name'] ?? 'Foydalanuvchi'); ?></div>
+                    <div class="text-xs text-slate-500 capitalize"><?php echo htmlspecialchars($_SESSION['user_role'] ?? 'user'); ?></div>
+                </div>
+                <svg class="w-4 h-4 text-slate-400 hidden sm:block" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"></path></svg>
+            </button>
+            <div class="absolute right-0 mt-2 w-48 bg-white rounded-xl shadow-lg border border-slate-200 opacity-0 invisible group-hover:opacity-100 group-hover:visible transition-all z-50">
+                <div class="py-1">
+                    <a href="../index.php" class="block px-4 py-2 text-sm text-slate-700 hover:bg-slate-50">
+                        <i class="fas fa-home w-5 text-slate-400"></i> Bosh sahifaga qaytish
+                    </a>
+                    <hr class="border-slate-100 my-1">
+                    <a href="../logout.php" class="block px-4 py-2 text-sm text-red-600 hover:bg-red-50">
+                        <i class="fas fa-sign-out-alt w-5 text-red-400"></i> Chiqish
+                    </a>
+                </div>
             </div>
         </div>
     </div>
