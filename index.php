@@ -2,12 +2,17 @@
 require_once 'config.php';
 require_once 'includes/auth.php';
 
+// PHP va MySQL serverlarining timezone sozlamalari farq qilishi mumkin.
+// config.php dagi Asia/Tashkent vaqtini barcha taqqoslashlarda bir xil ishlatamiz.
+$current_datetime = date('Y-m-d H:i:s');
+$current_datetime_sql = $db->escape($current_datetime);
+
 // Fetch latest contests
 $contests_query = "SELECT * FROM contests
                    WHERE status = 'active'
                      AND (
-                         TIMESTAMP(date, start_time) > NOW()
-                         OR NOW() BETWEEN
+                         TIMESTAMP(date, start_time) > '$current_datetime_sql'
+                         OR '$current_datetime_sql' BETWEEN
                              TIMESTAMP(date, start_time)
                              AND TIMESTAMP(
                                  COALESCE(NULLIF(end_date, ''), date),
