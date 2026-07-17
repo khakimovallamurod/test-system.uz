@@ -199,9 +199,20 @@ function tab_class($current_tab, $tab_name) {
         <div class="glass-panel p-6 sm:p-8 md:p-12 rounded-2xl sm:rounded-3xl mb-6 sm:mb-8 border border-white/10 shadow-2xl relative overflow-hidden">
             <!-- Decorative icon -->
             <i class="fas fa-trophy absolute -right-10 -bottom-10 text-[100px] sm:text-[150px] text-white/[0.02] transform rotate-12"></i>
+
+            <?php if (!empty($contest['image'])): ?>
+                <div class="relative z-10 mb-6 sm:mb-8 overflow-hidden rounded-2xl border border-white/10 bg-dark-950/50 shadow-xl">
+                    <img
+                        src="uploads/<?php echo rawurlencode($contest['image']); ?>"
+                        alt="<?php echo htmlspecialchars($contest['name']); ?>"
+                        class="w-full aspect-[16/7] object-cover object-center"
+                    >
+                    <div class="absolute inset-0 bg-gradient-to-t from-dark-950/25 via-transparent to-transparent pointer-events-none"></div>
+                </div>
+            <?php endif; ?>
             
-            <h1 class="text-2xl sm:text-3xl md:text-5xl font-black text-white mb-3 sm:mb-4"><?php echo htmlspecialchars($contest['name']); ?></h1>
-            <p class="text-slate-400 text-sm sm:text-lg mb-6 sm:mb-8"><?php echo nl2br(htmlspecialchars($contest['description'])); ?></p>
+            <h1 class="relative z-10 text-2xl sm:text-3xl md:text-5xl font-black text-white mb-3 sm:mb-4"><?php echo htmlspecialchars($contest['name']); ?></h1>
+            <p class="relative z-10 text-slate-400 text-sm sm:text-lg mb-6 sm:mb-8"><?php echo nl2br(htmlspecialchars($contest['description'])); ?></p>
             
             <div class="grid grid-cols-2 sm:grid-cols-4 gap-4">
                 <div class="bg-dark-950/50 rounded-2xl p-4 border border-white/5 text-center">
