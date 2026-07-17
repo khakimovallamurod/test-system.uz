@@ -15,8 +15,8 @@ $contests_query = "SELECT * FROM contests
                          OR '$current_datetime_sql' BETWEEN
                              TIMESTAMP(date, start_time)
                              AND TIMESTAMP(
-                                 COALESCE(NULLIF(end_date, ''), date),
-                                 COALESCE(NULLIF(end_time, ''), '23:59:59')
+                                 COALESCE(end_date, date),
+                                 COALESCE(end_time, '23:59:59')
                              )
                      )
                    ORDER BY TIMESTAMP(date, start_time) ASC
