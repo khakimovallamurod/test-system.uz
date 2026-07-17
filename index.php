@@ -4,11 +4,16 @@ require_once 'includes/auth.php';
 
 // Fetch latest contests
 $contests_query = "SELECT * FROM contests
-                   WHERE status IN ('active', 'upcoming')
-                     AND TIMESTAMP(
-                         COALESCE(NULLIF(end_date, ''), date),
-                         COALESCE(NULLIF(end_time, ''), '23:59:59')
-                     ) >= NOW()
+                   WHERE status = 'active'
+                     AND (
+                         TIMESTAMP(date, start_time) > NOW()
+                         OR NOW() BETWEEN
+                             TIMESTAMP(date, start_time)
+                             AND TIMESTAMP(
+                                 COALESCE(NULLIF(end_date, ''), date),
+                                 COALESCE(NULLIF(end_time, ''), '23:59:59')
+                             )
+                     )
                    ORDER BY TIMESTAMP(date, start_time) ASC
                    LIMIT 6";
 $result = $db->query($contests_query);
