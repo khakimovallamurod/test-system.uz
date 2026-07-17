@@ -205,7 +205,7 @@ function tab_class($current_tab, $tab_name) {
                     <img
                         src="uploads/<?php echo rawurlencode($contest['image']); ?>"
                         alt="<?php echo htmlspecialchars($contest['name']); ?>"
-                        class="w-full aspect-[16/7] object-cover object-center"
+                        class="block w-full h-auto object-contain"
                     >
                     <div class="absolute inset-0 bg-gradient-to-t from-dark-950/25 via-transparent to-transparent pointer-events-none"></div>
                 </div>
