@@ -3,7 +3,13 @@ require_once 'config.php';
 require_once 'includes/auth.php';
 
 // Fetch latest contests
-$contests_query = "SELECT * FROM contests WHERE status = 'active' ORDER BY id DESC LIMIT 6";
+$contests_query = "SELECT * FROM contests
+                   WHERE status = 'active'
+                     AND TIMESTAMP(
+                         COALESCE(NULLIF(end_date, ''), date),
+                         COALESCE(NULLIF(end_time, ''), '23:59:59')
+                     ) >= NOW()
+                   ORDER BY id DESC LIMIT 6";
 $result = $db->query($contests_query);
 $contests = [];
 if($result) {
@@ -24,7 +30,7 @@ if ($is_logged_in) {
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Test System - Online Test Platformasi</title>
+    <title>Martaba system - Online Test Platformasi</title>
     <script src="https://cdn.tailwindcss.com"></script>
     <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
     <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet">
@@ -168,7 +174,7 @@ if ($is_logged_in) {
                     <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-brand-400 to-blue-500 flex items-center justify-center text-white shadow-lg shadow-brand-500/30">
                         <i class="fas fa-layer-group text-xl"></i>
                     </div>
-                    <span class="font-black text-xl tracking-tight text-white">TEST<span class="text-brand-500">SYSTEM</span></span>
+                    <span class="font-black text-xl tracking-tight text-white">Martaba <span class="text-brand-500">system</span></span>
                 </div>
                 
                 <!-- Desktop Menu -->
@@ -177,6 +183,7 @@ if ($is_logged_in) {
                         <a href="#" class="text-slate-300 hover:text-white transition-colors text-sm font-medium hover-target">Bosh sahifa</a>
                         <a href="#contests" class="text-slate-300 hover:text-white transition-colors text-sm font-medium hover-target">Tanlovlar</a>
                         <a href="#" class="text-slate-300 hover:text-white transition-colors text-sm font-medium hover-target">Test ishlash</a>
+                        <a href="results.php" class="text-slate-300 hover:text-white transition-colors text-sm font-medium hover-target">Natijalar</a>
                         <a href="#" class="text-slate-300 hover:text-white transition-colors text-sm font-medium hover-target">Haqida</a>
                     </div>
                 </div>
@@ -293,67 +300,13 @@ if ($is_logged_in) {
                     </div>
                 </div>
 
-                <!-- Right Side: Info Cards -->
-                <div class="space-y-6 animate-fade-up" style="animation-delay: 0.3s;">
-                    
-                    <!-- Card 1 -->
-                    <div class="glass-panel p-8 rounded-3xl relative overflow-hidden border border-white/10">
-                        <div class="absolute top-0 right-0 w-32 h-32 bg-brand-500/20 blur-3xl rounded-full"></div>
-                        <div class="inline-block px-3 py-1 bg-brand-500/20 text-brand-400 border border-brand-500/30 rounded-full text-xs font-bold mb-6">
-                            ONLINE TIZIM
-                        </div>
-                        <p class="text-slate-300 text-sm leading-relaxed mb-6">
-                            Barcha yoshdagi ishtirokchilar uchun ochiq platforma. O'z bilimingizni sinab ko'ring va natijalaringizni tahlil qiling.
-                        </p>
-                        <div class="flex flex-wrap gap-3">
-                            <span class="px-4 py-2 rounded-xl bg-white/5 border border-white/10 text-xs font-medium text-white flex items-center gap-2 hover:bg-white/10 transition">
-                                <i class="fas fa-trophy text-slate-400"></i> Tanlovlar
-                            </span>
-                            <span class="px-4 py-2 rounded-xl bg-white/5 border border-white/10 text-xs font-medium text-white flex items-center gap-2 hover:bg-white/10 transition">
-                                <i class="fas fa-file-alt text-slate-400"></i> Testlar
-                            </span>
-                            <span class="px-4 py-2 rounded-xl bg-white/5 border border-white/10 text-xs font-medium text-white flex items-center gap-2 hover:bg-white/10 transition">
-                                <i class="fas fa-chart-line text-slate-400"></i> Reytinglar
-                            </span>
-                        </div>
+                <!-- Right Side: Hero image -->
+                <div class="relative animate-fade-up lg:pl-6" style="animation-delay: 0.3s;">
+                    <div class="absolute -inset-8 bg-brand-500/20 blur-[90px] rounded-full"></div>
+                    <div class="relative rounded-[2rem] overflow-hidden border border-white/10 shadow-2xl shadow-black/40">
+                        <img src="assets/img/bosh-menu.png" alt="Martaba system platformasi" class="w-full aspect-[3/2] object-cover object-center">
+                        <div class="absolute inset-0 bg-gradient-to-t from-dark-950/35 via-transparent to-transparent pointer-events-none"></div>
                     </div>
-
-                    <!-- Card 2 -->
-                    <div class="glass-panel p-6 rounded-3xl relative border border-white/10">
-                        <h3 class="text-lg font-bold text-white mb-4">Muhim ma'lumotlar</h3>
-                        <div class="space-y-4">
-                            <div class="flex gap-4 items-start p-4 rounded-2xl bg-white/5 hover:bg-white/10 transition border border-white/5">
-                                <div class="w-10 h-10 rounded-full bg-brand-500/20 flex items-center justify-center text-brand-400 flex-shrink-0">
-                                    <i class="fas fa-globe"></i>
-                                </div>
-                                <div>
-                                    <div class="text-[10px] text-slate-400 uppercase tracking-widest font-bold mb-1">FORMAT</div>
-                                    <div class="text-sm font-medium text-slate-200">100% Online platforma, istalgan joydan ishtirok eting</div>
-                                </div>
-                            </div>
-                            
-                            <div class="flex gap-4 items-start p-4 rounded-2xl bg-white/5 hover:bg-white/10 transition border border-white/5">
-                                <div class="w-10 h-10 rounded-full bg-blue-500/20 flex items-center justify-center text-blue-400 flex-shrink-0">
-                                    <i class="fas fa-users"></i>
-                                </div>
-                                <div>
-                                    <div class="text-[10px] text-slate-400 uppercase tracking-widest font-bold mb-1">ISHTIROKCHILAR</div>
-                                    <div class="text-sm font-medium text-slate-200">Barcha xohlovchilar uchun ochiq</div>
-                                </div>
-                            </div>
-
-                            <div class="flex gap-4 items-start p-4 rounded-2xl bg-white/5 hover:bg-white/10 transition border border-white/5">
-                                <div class="w-10 h-10 rounded-full bg-purple-500/20 flex items-center justify-center text-purple-400 flex-shrink-0">
-                                    <i class="fas fa-gift"></i>
-                                </div>
-                                <div>
-                                    <div class="text-[10px] text-slate-400 uppercase tracking-widest font-bold mb-1">SOVRINLAR</div>
-                                    <div class="text-sm font-medium text-slate-200">Qimmatbaho sovg'alar va sertifikatlar</div>
-                                </div>
-                            </div>
-                        </div>
-                    </div>
-
                 </div>
             </div>
         </div>
@@ -522,7 +475,7 @@ if ($is_logged_in) {
                         <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-brand-400 to-blue-500 flex items-center justify-center text-white shadow-lg shadow-brand-500/30">
                             <i class="fas fa-layer-group text-xl"></i>
                         </div>
-                        <span class="font-black text-2xl tracking-tight text-white">TEST<span class="text-brand-500">SYSTEM</span></span>
+                        <span class="font-black text-2xl tracking-tight text-white">Martaba <span class="text-brand-500">system</span></span>
                     </div>
                     <p class="text-slate-400 text-sm leading-relaxed max-w-sm mb-6">
                         O'zbekistondagi eng ilg'or online test platformasi. O'quvchilar va talabalar uchun ochiq tanlovlar orqali o'z bilimlarini sinash imkoniyati.
@@ -556,7 +509,7 @@ if ($is_logged_in) {
             </div>
             
             <div class="border-t border-white/5 pt-8 flex flex-col md:flex-row justify-between items-center gap-4">
-                <p class="text-slate-500 text-sm">© <?php echo date('Y'); ?> Online Test Platformasi. Barcha huquqlar himoyalangan.</p>
+                <p class="text-slate-500 text-sm">© <?php echo date('Y'); ?> Martaba system. Barcha huquqlar himoyalangan.</p>
             </div>
         </div>
     </footer>
