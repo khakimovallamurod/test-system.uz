@@ -4,12 +4,13 @@ require_once 'includes/auth.php';
 
 // Fetch latest contests
 $contests_query = "SELECT * FROM contests
-                   WHERE status = 'active'
+                   WHERE status IN ('active', 'upcoming')
                      AND TIMESTAMP(
                          COALESCE(NULLIF(end_date, ''), date),
                          COALESCE(NULLIF(end_time, ''), '23:59:59')
                      ) >= NOW()
-                   ORDER BY id DESC LIMIT 6";
+                   ORDER BY TIMESTAMP(date, start_time) ASC
+                   LIMIT 6";
 $result = $db->query($contests_query);
 $contests = [];
 if($result) {
