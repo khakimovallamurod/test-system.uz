@@ -27,17 +27,29 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                     $_SESSION['flash_error'] = "Faqat MP4 formatidagi video yuklash mumkin!";
                 } else {
                     $video_name = uniqid('vid_') . '.mp4';
-                    if (move_uploaded_file($_FILES['video_file']['tmp_name'], '../uploads/videos/' . $video_name)) {
-                        $insert = $db->insert('video_lessons', [
-                            'title' => $title,
-                            'description' => $description,
-                            'video_file' => $video_name,
-                            'teacher_id' => $teacher_id
-                        ]);
-                        if ($insert) $_SESSION['flash_success'] = "Video dars muvaffaqiyatli qo'shildi!";
-                        else $_SESSION['flash_error'] = "Xatolik yuz berdi!";
+                    $target = '../uploads/videos/' . $video_name;
+
+                    echo "<pre>";
+                    print_r($_FILES);
+                    echo "\nTMP: " . $_FILES['video_file']['tmp_name'];
+                    echo "\nTARGET DIR: " . realpath('../uploads/videos/');
+                    echo "\nUPLOAD ERROR: " . $_FILES['video_file']['error'];
+                    
+                    if (!move_uploaded_file($_FILES['video_file']['tmp_name'], $target)) {
+                        die("\nmove_uploaded_file() FAILED");
+                    }
+                    
+                    // If we didn't die, it means move_uploaded_file succeeded. We will proceed to DB insert.
+                    $insert = $db->insert('video_lessons', [
+                        'title' => $title,
+                        'description' => $description,
+                        'video_file' => $video_name,
+                        'teacher_id' => $teacher_id
+                    ]);
+                    if ($insert) {
+                        die("\nUPLOAD OK (DB Inserted)");
                     } else {
-                        $_SESSION['flash_error'] = "Videoni yuklashda xatolik!";
+                        die("\nUPLOAD OK (DB FAILED)");
                     }
                 }
             }
