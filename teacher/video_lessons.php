@@ -11,7 +11,10 @@ $success = '';
 
 // Handle POST actions
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
-    if (isset($_POST['action'])) {
+    // Check if post_max_size was exceeded
+    if (empty($_POST) && empty($_FILES) && isset($_SERVER['CONTENT_LENGTH']) && $_SERVER['CONTENT_LENGTH'] > 0) {
+        $_SESSION['flash_error'] = "Fayl hajmi juda katta! Server ruxsat etgan miqdordan oshib ketdi.";
+    } elseif (isset($_POST['action'])) {
         if ($_POST['action'] === 'add') {
             $title = trim($_POST['title'] ?? '');
             $description = trim($_POST['description'] ?? '');
