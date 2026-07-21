@@ -25,6 +25,10 @@ $role = $_SESSION['user_role'] ?? 'user';
                 <svg class="w-5 h-5 mr-3 text-green-300" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-3 7h3m-3 4h3m-6-4h.01M9 16h.01"></path></svg>
                 Test ishlash
             </a>
+            <a href="<?php echo BASE_URL; ?>videos.php" class="flex items-center px-3 py-2.5 rounded-lg text-sm font-medium transition-colors hover:bg-green-800/50 text-green-100">
+                <svg class="w-5 h-5 mr-3 text-green-300" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 10l4.553-2.276A1 1 0 0121 8.618v6.764a1 1 0 01-1.447.894L15 14M5 18h8a2 2 0 002-2V8a2 2 0 00-2-2H5a2 2 0 00-2 2v8a2 2 0 002 2z"></path></svg>
+                Video darsliklar
+            </a>
             <a href="#" class="flex items-center px-3 py-2.5 rounded-lg text-sm font-medium transition-colors hover:bg-green-800/50 text-green-100">
                 <svg class="w-5 h-5 mr-3 text-green-300" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 7h8m0 0v8m0-8l-8 8-4-4-6 6"></path></svg>
                 Reyting
@@ -45,6 +49,10 @@ $role = $_SESSION['user_role'] ?? 'user';
                 <a href="<?php echo BASE_URL; ?>teacher/ratings.php" class="flex items-center px-3 py-2.5 rounded-lg text-sm font-medium transition-colors sidebar-menu-item <?php echo $current_page == 'ratings.php' ? 'active' : 'hover:bg-green-800/50 text-green-100'; ?>">
                     <svg class="w-5 h-5 mr-3 <?php echo $current_page == 'ratings.php' ? 'text-white' : 'text-green-300'; ?>" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 7h8m0 0v8m0-8l-8 8-4-4-6 6"></path></svg>
                     Reytinglar
+                </a>
+                <a href="<?php echo BASE_URL; ?>teacher/video_lessons.php" class="flex items-center px-3 py-2.5 rounded-lg text-sm font-medium transition-colors sidebar-menu-item <?php echo $current_page == 'video_lessons.php' ? 'active' : 'hover:bg-green-800/50 text-green-100'; ?>">
+                    <svg class="w-5 h-5 mr-3 <?php echo $current_page == 'video_lessons.php' ? 'text-white' : 'text-green-300'; ?>" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 10l4.553-2.276A1 1 0 0121 8.618v6.764a1 1 0 01-1.447.894L15 14M5 18h8a2 2 0 002-2V8a2 2 0 00-2-2H5a2 2 0 00-2 2v8a2 2 0 002 2z"></path></svg>
+                    Video darslar
                 </a>
             </div>
             <?php endif; ?>
@@ -96,7 +104,11 @@ $role = $_SESSION['user_role'] ?? 'user';
         </a>
         <a href="<?php echo BASE_URL; ?>teacher/ratings.php" class="flex flex-col items-center justify-center w-full h-full <?php echo $current_page == 'ratings.php' ? 'text-white font-semibold' : 'text-green-300 hover:text-white'; ?>">
             <svg class="w-6 h-6 mb-1" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 7h8m0 0v8m0-8l-8 8-4-4-6 6"></path></svg>
-            <span class="text-[10px]">Reytinglar</span>
+            <span class="text-[10px]">Reyting</span>
+        </a>
+        <a href="<?php echo BASE_URL; ?>teacher/video_lessons.php" class="flex flex-col items-center justify-center w-full h-full <?php echo $current_page == 'video_lessons.php' ? 'text-white font-semibold' : 'text-green-300 hover:text-white'; ?>">
+            <svg class="w-6 h-6 mb-1" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 10l4.553-2.276A1 1 0 0121 8.618v6.764a1 1 0 01-1.447.894L15 14M5 18h8a2 2 0 002-2V8a2 2 0 00-2-2H5a2 2 0 00-2 2v8a2 2 0 002 2z"></path></svg>
+            <span class="text-[10px]">Videolar</span>
         </a>
         <?php endif; ?>
         

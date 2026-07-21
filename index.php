@@ -199,6 +199,7 @@ if ($is_logged_in) {
                     <div class="flex items-center space-x-8">
                         <a href="#" class="text-slate-300 hover:text-white transition-colors text-sm font-medium hover-target">Bosh sahifa</a>
                         <a href="#contests" class="text-slate-300 hover:text-white transition-colors text-sm font-medium hover-target">Tanlovlar</a>
+                        <a href="videos.php" class="text-slate-300 hover:text-white transition-colors text-sm font-medium hover-target">Video darslar</a>
                         <a href="#" class="text-slate-300 hover:text-white transition-colors text-sm font-medium hover-target">Test ishlash</a>
                         <a href="results.php" class="text-slate-300 hover:text-white transition-colors text-sm font-medium hover-target">Natijalar</a>
                         <a href="#" class="text-slate-300 hover:text-white transition-colors text-sm font-medium hover-target">Haqida</a>
@@ -252,6 +253,10 @@ if ($is_logged_in) {
                 <i class="fas fa-trophy text-xl mb-1"></i>
                 <span class="text-[10px] font-medium">Tanlovlar</span>
             </a>
+            <a href="videos.php" class="flex flex-col items-center justify-center w-full h-full text-slate-400 hover:text-white transition-colors">
+                <i class="fas fa-video text-xl mb-1"></i>
+                <span class="text-[10px] font-medium">Darslar</span>
+            </a>
             <a href="results.php" class="flex flex-col items-center justify-center w-full h-full text-slate-400 hover:text-white transition-colors">
                 <i class="fas fa-chart-bar text-xl mb-1"></i>
                 <span class="text-[10px] font-medium">Natijalar</span>
@@ -282,6 +287,9 @@ if ($is_logged_in) {
             </a>
             <a href="#contests" class="mobile-nav-link flex items-center gap-4 text-lg font-bold text-white p-4 rounded-2xl bg-white/5 border border-white/5 active:bg-yellow-500/20 active:border-yellow-500/50 transition-all">
                 <div class="w-10 h-10 rounded-full bg-yellow-500/20 text-yellow-400 flex items-center justify-center"><i class="fas fa-trophy text-lg"></i></div> Tanlovlar
+            </a>
+            <a href="videos.php" class="mobile-nav-link flex items-center gap-4 text-lg font-bold text-white p-4 rounded-2xl bg-white/5 border border-white/5 active:bg-red-500/20 active:border-red-500/50 transition-all">
+                <div class="w-10 h-10 rounded-full bg-red-500/20 text-red-400 flex items-center justify-center"><i class="fas fa-video text-lg"></i></div> Video darslar
             </a>
             <a href="#" class="mobile-nav-link flex items-center gap-4 text-lg font-bold text-white p-4 rounded-2xl bg-white/5 border border-white/5 active:bg-purple-500/20 active:border-purple-500/50 transition-all">
                 <div class="w-10 h-10 rounded-full bg-purple-500/20 text-purple-400 flex items-center justify-center"><i class="fas fa-file-alt text-lg"></i></div> Test ishlash

@@ -70,6 +70,7 @@ if ($is_logged_in) {
             <div class="hidden md:block"><div class="flex items-center space-x-8">
                 <a href="index.php" class="text-slate-300 hover:text-white transition-colors text-sm font-medium">Bosh sahifa</a>
                 <a href="index.php#contests" class="text-slate-300 hover:text-white transition-colors text-sm font-medium">Tanlovlar</a>
+                <a href="videos.php" class="text-slate-300 hover:text-white transition-colors text-sm font-medium">Video darslar</a>
                 <a href="index.php#contests" class="text-slate-300 hover:text-white transition-colors text-sm font-medium">Test ishlash</a>
                 <a href="results.php" class="text-brand-400 text-sm font-semibold">Natijalar</a>
                 <a href="index.php#about" class="text-slate-300 hover:text-white transition-colors text-sm font-medium">Haqida</a>
@@ -106,6 +107,10 @@ if ($is_logged_in) {
             <i class="fas fa-trophy text-xl mb-1"></i>
             <span class="text-[10px] font-medium">Tanlovlar</span>
         </a>
+        <a href="videos.php" class="flex flex-col items-center justify-center w-full h-full text-slate-400 hover:text-white transition-colors">
+            <i class="fas fa-video text-xl mb-1"></i>
+            <span class="text-[10px] font-medium">Darslar</span>
+        </a>
         <a href="results.php" class="flex flex-col items-center justify-center w-full h-full text-brand-400 hover:text-brand-300 transition-colors">
             <i class="fas fa-chart-bar text-xl mb-1"></i>
             <span class="text-[10px] font-medium">Natijalar</span>
@@ -136,6 +141,9 @@ if ($is_logged_in) {
         </a>
         <a href="index.php#contests" class="mobile-nav-link flex items-center gap-4 text-lg font-bold text-white p-4 rounded-2xl bg-white/5 border border-white/5 active:bg-yellow-500/20 active:border-yellow-500/50 transition-all">
             <div class="w-10 h-10 rounded-full bg-yellow-500/20 text-yellow-400 flex items-center justify-center"><i class="fas fa-trophy text-lg"></i></div> Tanlovlar
+        </a>
+        <a href="videos.php" class="mobile-nav-link flex items-center gap-4 text-lg font-bold text-white p-4 rounded-2xl bg-white/5 border border-white/5 active:bg-red-500/20 active:border-red-500/50 transition-all">
+            <div class="w-10 h-10 rounded-full bg-red-500/20 text-red-400 flex items-center justify-center"><i class="fas fa-video text-lg"></i></div> Video darslar
         </a>
         <a href="results.php" class="mobile-nav-link flex items-center gap-4 text-lg font-bold text-white p-4 rounded-2xl bg-white/5 border border-white/5 active:bg-blue-500/20 active:border-blue-500/50 transition-all">
             <div class="w-10 h-10 rounded-full bg-blue-500/20 text-blue-400 flex items-center justify-center"><i class="fas fa-chart-bar text-lg"></i></div> Natijalar
