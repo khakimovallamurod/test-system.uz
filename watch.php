@@ -3,11 +3,14 @@ require_once 'config.php';
 require_once 'includes/auth.php';
 
 $is_logged_in = is_logged_in();
-$dashboard_url = 'login.php';
-if ($is_logged_in) {
-    $role = $_SESSION['user_role'] ?? 'user';
-    $dashboard_url = $role === 'admin' ? 'admin/dashboard.php' : ($role === 'teacher' ? 'teacher/dashboard.php' : 'index.php');
+if (!$is_logged_in) {
+    header("Location: login.php");
+    exit;
 }
+
+$dashboard_url = 'login.php';
+$role = $_SESSION['user_role'] ?? 'user';
+$dashboard_url = $role === 'admin' ? 'admin/dashboard.php' : ($role === 'teacher' ? 'teacher/dashboard.php' : 'index.php');
 
 $id = isset($_GET['id']) ? (int)$_GET['id'] : 0;
 if (!$id) {
@@ -28,14 +31,7 @@ if (!$video) {
     exit;
 }
 
-function extract_youtube_id($url) {
-    preg_match('%(?:youtube(?:-nocookie)?\.com/(?:[^/]+/.+/|(?:v|e(?:mbed)?)/|.*[?&]v=)|youtu\.be/)([^"&?/\s]{11})%i', $url, $match);
-    return $match[1] ?? null;
-}
-
-$yt_id = extract_youtube_id($video['youtube_link']);
-$youtube_embed_url = $yt_id ? "https://www.youtube.com/embed/{$yt_id}?autoplay=1&rel=0&modestbranding=1" : "";
-$youtube_direct_url = $yt_id ? "https://www.youtube.com/watch?v={$yt_id}" : $video['youtube_link'];
+$video_path = "uploads/videos/" . $video['video_file'];
 ?>
 <!DOCTYPE html>
 <html lang="uz">
@@ -217,21 +213,16 @@ $youtube_direct_url = $yt_id ? "https://www.youtube.com/watch?v={$yt_id}" : $vid
             <a href="videos.php" class="inline-flex items-center text-slate-400 hover:text-white transition-colors font-medium">
                 <i class="fas fa-arrow-left mr-2"></i> Orqaga qaytish
             </a>
-            <?php if ($yt_id): ?>
-            <a href="<?php echo $youtube_direct_url; ?>" target="_blank" class="px-4 py-1.5 rounded-full bg-red-600/90 hover:bg-red-500 text-white text-sm font-bold transition-colors shadow-lg flex items-center gap-2" title="Agar video bu yerda ochilmasa, YouTube orqali ko'ring">
-                <i class="fab fa-youtube text-lg"></i> <span class="hidden sm:inline">YouTube'da ko'rish</span>
-            </a>
-            <?php endif; ?>
         </div>
         
         <div class="glass-panel rounded-2xl overflow-hidden border border-white/10 shadow-2xl">
-            <!-- Video iframe container -->
+            <!-- Video container -->
             <div class="relative pt-[56.25%] w-full bg-black">
-                <?php if ($yt_id): ?>
-                    <iframe class="absolute inset-0 w-full h-full" src="<?php echo $youtube_embed_url; ?>" frameborder="0" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen></iframe>
+                <?php if ($video['video_file']): ?>
+                    <video class="absolute inset-0 w-full h-full object-contain" src="<?php echo htmlspecialchars($video_path); ?>" controls autoplay></video>
                 <?php else: ?>
                     <div class="absolute inset-0 flex items-center justify-center bg-dark-900 text-slate-400">
-                        Yaroqsiz video havola
+                        Yaroqsiz video fayl
                     </div>
                 <?php endif; ?>
             </div>

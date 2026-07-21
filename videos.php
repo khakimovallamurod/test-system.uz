@@ -21,11 +21,6 @@ if($result) {
         $videos[] = $row;
     }
 }
-
-function extract_youtube_id($url) {
-    preg_match('%(?:youtube(?:-nocookie)?\.com/(?:[^/]+/.+/|(?:v|e(?:mbed)?)/|.*[?&]v=)|youtu\.be/)([^"&?/\s]{11})%i', $url, $match);
-    return $match[1] ?? null;
-}
 ?>
 <!DOCTYPE html>
 <html lang="uz">
@@ -235,15 +230,14 @@ function extract_youtube_id($url) {
         <?php else: ?>
             <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
                 <?php foreach ($videos as $video): 
-                    $yt_id = extract_youtube_id($video['youtube_link']);
-                    $thumbnail = $yt_id ? "https://img.youtube.com/vi/{$yt_id}/maxresdefault.jpg" : "https://via.placeholder.com/640x360.png?text=Video";
+                    $video_path = "uploads/videos/" . $video['video_file'];
                 ?>
                 <!-- Video Card -->
-                <a href="watch.php?id=<?php echo $video['id']; ?>" class="video-card group glass-panel rounded-2xl overflow-hidden cursor-pointer transition-all duration-300 hover:shadow-2xl hover:shadow-brand-500/10 hover:-translate-y-1 border border-white/5 hover:border-white/20 flex flex-col block">
+                <a href="<?php echo $is_logged_in ? 'watch.php?id=' . $video['id'] : 'login.php'; ?>" class="video-card group glass-panel rounded-2xl overflow-hidden cursor-pointer transition-all duration-300 hover:shadow-2xl hover:shadow-brand-500/10 hover:-translate-y-1 border border-white/5 hover:border-white/20 flex flex-col block">
                     
                     <!-- Thumbnail Container -->
-                    <div class="relative aspect-video overflow-hidden">
-                        <img src="<?php echo $thumbnail; ?>" alt="<?php echo htmlspecialchars($video['title']); ?>" class="w-full h-full object-cover transition-transform duration-500 group-hover:scale-105" onerror="this.src='https://img.youtube.com/vi/<?php echo $yt_id; ?>/hqdefault.jpg'">
+                    <div class="relative aspect-video overflow-hidden bg-black">
+                        <video src="<?php echo htmlspecialchars($video_path); ?>" class="w-full h-full object-cover transition-transform duration-500 group-hover:scale-105" preload="metadata" muted></video>
                         
                         <!-- Overlay & Play Button -->
                         <div class="absolute inset-0 bg-dark-950/40 group-hover:bg-dark-950/20 transition-colors flex items-center justify-center">

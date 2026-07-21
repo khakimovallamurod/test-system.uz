@@ -15,45 +15,79 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         if ($_POST['action'] === 'add') {
             $title = trim($_POST['title'] ?? '');
             $description = trim($_POST['description'] ?? '');
-            $youtube_link = trim($_POST['youtube_link'] ?? '');
 
-            if (empty($title) || empty($youtube_link)) {
-                $_SESSION['flash_error'] = "Barcha majburiy maydonlarni to'ldiring!";
+            if (empty($title) || empty($_FILES['video_file']['name'])) {
+                $_SESSION['flash_error'] = "Barcha majburiy maydonlarni to'ldiring (Video kiritish majburiy)!";
             } else {
-                $insert = $db->insert('video_lessons', [
-                    'title' => $title,
-                    'description' => $description,
-                    'youtube_link' => $youtube_link,
-                    'teacher_id' => $teacher_id
-                ]);
-                if ($insert) $_SESSION['flash_success'] = "Video dars muvaffaqiyatli qo'shildi!";
-                else $_SESSION['flash_error'] = "Xatolik yuz berdi!";
+                $ext = strtolower(pathinfo($_FILES['video_file']['name'], PATHINFO_EXTENSION));
+                if ($ext !== 'mp4') {
+                    $_SESSION['flash_error'] = "Faqat MP4 formatidagi video yuklash mumkin!";
+                } else {
+                    $video_name = uniqid('vid_') . '.mp4';
+                    if (move_uploaded_file($_FILES['video_file']['tmp_name'], '../uploads/videos/' . $video_name)) {
+                        $insert = $db->insert('video_lessons', [
+                            'title' => $title,
+                            'description' => $description,
+                            'video_file' => $video_name,
+                            'teacher_id' => $teacher_id
+                        ]);
+                        if ($insert) $_SESSION['flash_success'] = "Video dars muvaffaqiyatli qo'shildi!";
+                        else $_SESSION['flash_error'] = "Xatolik yuz berdi!";
+                    } else {
+                        $_SESSION['flash_error'] = "Videoni yuklashda xatolik!";
+                    }
+                }
             }
         } elseif ($_POST['action'] === 'edit') {
             $id = (int)$_POST['id'];
             $title = trim($_POST['title'] ?? '');
             $description = trim($_POST['description'] ?? '');
-            $youtube_link = trim($_POST['youtube_link'] ?? '');
 
-            if (empty($title) || empty($youtube_link)) {
-                $_SESSION['flash_error'] = "Barcha majburiy maydonlarni to'ldiring!";
+            if (empty($title)) {
+                $_SESSION['flash_error'] = "Video nomini kiritish majburiy!";
             } else {
-                // Ensure it belongs to this teacher
                 $check = $db->get_data_by_table('video_lessons', ['id' => $id, 'teacher_id' => $teacher_id]);
                 if ($check) {
-                    $update = $db->update('video_lessons', [
-                        'title' => $title,
-                        'description' => $description,
-                        'youtube_link' => $youtube_link
-                    ], "id=$id");
-                    if ($update) $_SESSION['flash_success'] = "Video dars muvaffaqiyatli yangilandi!";
-                    else $_SESSION['flash_error'] = "Xatolik yuz berdi!";
+                    $video_name = $check['video_file'];
+                    $upload_ok = true;
+
+                    if (!empty($_FILES['video_file']['name'])) {
+                        $ext = strtolower(pathinfo($_FILES['video_file']['name'], PATHINFO_EXTENSION));
+                        if ($ext !== 'mp4') {
+                            $_SESSION['flash_error'] = "Faqat MP4 formatidagi video yuklash mumkin!";
+                            $upload_ok = false;
+                        } else {
+                            $new_video_name = uniqid('vid_') . '.mp4';
+                            if (move_uploaded_file($_FILES['video_file']['tmp_name'], '../uploads/videos/' . $new_video_name)) {
+                                if (file_exists('../uploads/videos/' . $video_name)) {
+                                    @unlink('../uploads/videos/' . $video_name);
+                                }
+                                $video_name = $new_video_name;
+                            } else {
+                                $_SESSION['flash_error'] = "Yangi videoni yuklashda xatolik!";
+                                $upload_ok = false;
+                            }
+                        }
+                    }
+
+                    if ($upload_ok) {
+                        $update = $db->update('video_lessons', [
+                            'title' => $title,
+                            'description' => $description,
+                            'video_file' => $video_name
+                        ], "id=$id");
+                        if ($update) $_SESSION['flash_success'] = "Video dars muvaffaqiyatli yangilandi!";
+                        else $_SESSION['flash_error'] = "Xatolik yuz berdi!";
+                    }
                 }
             }
         } elseif ($_POST['action'] === 'delete') {
             $id = (int)$_POST['id'];
             $check = $db->get_data_by_table('video_lessons', ['id' => $id, 'teacher_id' => $teacher_id]);
             if ($check) {
+                if (file_exists('../uploads/videos/' . $check['video_file'])) {
+                    @unlink('../uploads/videos/' . $check['video_file']);
+                }
                 $delete = $db->delete('video_lessons', "id=$id");
                 if ($delete) $_SESSION['flash_success'] = "Video dars o'chirildi!";
                 else $_SESSION['flash_error'] = "Xatolik yuz berdi!";
@@ -78,11 +112,7 @@ if($result) {
     }
 }
 
-// Function to extract Youtube ID
-function extract_youtube_id($url) {
-    preg_match('%(?:youtube(?:-nocookie)?\.com/(?:[^/]+/.+/|(?:v|e(?:mbed)?)/|.*[?&]v=)|youtu\.be/)([^"&?/\s]{11})%i', $url, $match);
-    return $match[1] ?? null;
-}
+// Function to extract Youtube ID removed
 
 include '../includes/header.php';
 include '../includes/sidebar.php';
@@ -130,25 +160,18 @@ include '../includes/sidebar.php';
                         <tbody class="bg-white divide-y divide-slate-200">
                             <?php if (count($videos) > 0): ?>
                                 <?php $i = 1; foreach ($videos as $row): 
-                                    $yt_id = extract_youtube_id($row['youtube_link']);
-                                    $thumbnail = $yt_id ? "https://img.youtube.com/vi/{$yt_id}/hqdefault.jpg" : "";
+                                    $video_path = "../uploads/videos/" . $row['video_file'];
                                 ?>
                                     <tr class="hover:bg-slate-50 transition-colors">
                                         <td class="px-6 py-4 whitespace-nowrap text-sm text-slate-500">
                                             <?php echo $i++; ?>
                                         </td>
                                         <td class="px-6 py-4 whitespace-nowrap">
-                                            <?php if($thumbnail): ?>
-                                                <img src="<?php echo $thumbnail; ?>" alt="Img" class="w-20 h-14 rounded object-cover">
-                                            <?php else: ?>
-                                                <div class="w-20 h-14 rounded bg-slate-200 flex items-center justify-center text-slate-500">
-                                                    <i class="fas fa-video"></i>
-                                                </div>
-                                            <?php endif; ?>
+                                            <video src="<?php echo htmlspecialchars($video_path); ?>" class="w-20 h-14 rounded object-cover bg-black" preload="metadata" muted></video>
                                         </td>
                                         <td class="px-6 py-4">
                                             <div class="text-sm font-semibold text-slate-900"><?php echo htmlspecialchars($row['title']); ?></div>
-                                            <a href="<?php echo htmlspecialchars($row['youtube_link']); ?>" target="_blank" class="text-xs text-blue-500 hover:underline">Linkni ochish</a>
+                                            <a href="<?php echo htmlspecialchars($video_path); ?>" target="_blank" class="text-xs text-blue-500 hover:underline">Videoni ko'rish</a>
                                         </td>
                                         <td class="px-6 py-4">
                                             <div class="text-sm text-slate-500 line-clamp-2 max-w-xs"><?php echo htmlspecialchars($row['description']); ?></div>
@@ -187,7 +210,7 @@ include '../includes/sidebar.php';
         <div class="fixed inset-0 bg-slate-900 bg-opacity-75 transition-opacity" aria-hidden="true" onclick="closeModal()"></div>
         <span class="hidden sm:inline-block sm:align-middle sm:h-screen" aria-hidden="true">&#8203;</span>
         <div class="inline-block align-bottom bg-white rounded-2xl text-left overflow-hidden shadow-xl transform transition-all sm:my-8 sm:align-middle sm:max-w-lg sm:w-full relative z-[1300]">
-            <form method="POST" action="video_lessons.php">
+            <form method="POST" action="video_lessons.php" enctype="multipart/form-data">
                 <input type="hidden" name="action" id="modalAction" value="add">
                 <input type="hidden" name="id" id="modalId" value="">
                 
@@ -200,8 +223,9 @@ include '../includes/sidebar.php';
                             <input type="text" name="title" id="title" required class="block w-full px-3 py-2 border border-slate-300 rounded-xl text-slate-900 focus:outline-none focus:ring-2 focus:ring-[#064e3b] focus:border-transparent">
                         </div>
                         <div>
-                            <label for="youtube_link" class="block text-sm font-medium text-slate-700 mb-1">YouTube havolasi (Link) *</label>
-                            <input type="url" name="youtube_link" id="youtube_link" required placeholder="Masalan: https://www.youtube.com/watch?v=..." class="block w-full px-3 py-2 border border-slate-300 rounded-xl text-slate-900 focus:outline-none focus:ring-2 focus:ring-[#064e3b] focus:border-transparent">
+                            <label for="video_file" class="block text-sm font-medium text-slate-700 mb-1">Video fayl (MP4) *</label>
+                            <input type="file" name="video_file" id="video_file" accept="video/mp4" class="block w-full px-3 py-2 border border-slate-300 rounded-xl text-slate-900 focus:outline-none focus:ring-2 focus:ring-[#064e3b] focus:border-transparent">
+                            <p class="text-xs text-slate-500 mt-1" id="videoFileHelp">Faqat .mp4 formatidagi videolar yuklash mumkin.</p>
                         </div>
                         <div>
                             <label for="description" class="block text-sm font-medium text-slate-700 mb-1">Qisqacha izoh (Tavsifi)</label>
@@ -237,7 +261,9 @@ include '../includes/sidebar.php';
         document.getElementById('modalId').value = "";
         document.getElementById('title').value = "";
         document.getElementById('description').value = "";
-        document.getElementById('youtube_link').value = "";
+        document.getElementById('video_file').value = "";
+        document.getElementById('video_file').required = true;
+        document.getElementById('videoFileHelp').textContent = "Faqat .mp4 formatidagi videolar yuklash mumkin.";
         modal.classList.remove('hidden');
     }
     
@@ -247,7 +273,9 @@ include '../includes/sidebar.php';
         document.getElementById('modalId').value = data.id;
         document.getElementById('title').value = data.title;
         document.getElementById('description').value = data.description;
-        document.getElementById('youtube_link').value = data.youtube_link;
+        document.getElementById('video_file').value = "";
+        document.getElementById('video_file').required = false;
+        document.getElementById('videoFileHelp').textContent = "Yangi video yuklamasangiz, eskisi qoladi (Faqat MP4).";
         modal.classList.remove('hidden');
     }
     
