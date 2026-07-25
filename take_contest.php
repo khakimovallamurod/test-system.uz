@@ -64,7 +64,7 @@ if (count($taken_results) >= $test['attempts']) {
 }
 
 // Fetch questions
-$questions_query = "SELECT * FROM questions WHERE test_id = $test_id ORDER BY RAND() LIMIT " . $test['questions_count'];
+$questions_query = "SELECT q.* FROM questions q JOIN test_questions tq ON q.id = tq.question_id WHERE tq.test_id = $test_id ORDER BY RAND()";
 $q_result = $db->query($questions_query);
 $questions = [];
 if($q_result) {

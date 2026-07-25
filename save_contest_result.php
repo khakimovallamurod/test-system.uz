@@ -62,7 +62,7 @@ if (empty($presented_ids)) {
 }
 
 $ids_str = implode(',', $presented_ids);
-$questions_query = "SELECT id FROM questions WHERE id IN ($ids_str) AND test_id = $test_id";
+$questions_query = "SELECT q.id FROM questions q JOIN test_questions tq ON q.id = tq.question_id WHERE q.id IN ($ids_str) AND tq.test_id = $test_id";
 $q_result = $db->query($questions_query);
 $correct_count = 0;
 $total_questions = 0;

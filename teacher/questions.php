@@ -4,17 +4,17 @@ require_once '../includes/auth.php';
 check_role_access('teacher');
 
 $teacher_id = $_SESSION['user_id'];
-$test_id = (int)($_GET['test_id'] ?? 0);
+$category_id = (int)($_GET['category_id'] ?? 0);
 
-// Check if test exists and belongs to this teacher
-$test = $db->get_data_by_table('tests', ['id' => $test_id, 'teacher_id' => $teacher_id]);
+// Check if category exists
+$test = $db->get_data_by_table('question_categories', ['id' => $category_id]);
 if (!$test) {
-    $_SESSION['flash_error'] = 'Test topilmadi yoki sizga tegishli emas!';
-    header("Location: tests.php");
+    $_SESSION['flash_error'] = 'Toifa topilmadi yoki sizga tegishli emas!';
+    header("Location: question_categories.php");
     exit;
 }
 
-$questions = $db->get_data_by_table_all('questions', "WHERE test_id = $test_id ORDER BY id ASC");
+$questions = $db->get_data_by_table_all('questions', "WHERE category_id = $category_id ORDER BY id ASC");
 
 if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['action']) && $_POST['action'] === 'import_csv') {
     if (isset($_FILES['csv_file']) && $_FILES['csv_file']['error'] === UPLOAD_ERR_OK) {
@@ -43,7 +43,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['action']) && $_POST['
                         if ($q_text !== "" && $optA !== "" && $optB !== "") {
                             // Insert Question
                             $q_id = $db->insert('questions', [
-                                'test_id' => $test_id,
+                                'category_id' => $category_id,
                                 'question_text' => $q_text
                             ]);
                             if ($q_id) {
@@ -80,7 +80,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['action']) && $_POST['
     } else {
         $_SESSION['flash_error'] = "Fayl yuklashda xatolik!";
     }
-    header("Location: questions.php?test_id=$test_id");
+    header("Location: questions.php?category_id=$category_id");
     exit;
 }
 
@@ -88,7 +88,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['action']) && $_POST['
 if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['action']) && $_POST['action'] === 'delete') {
     $q_id = (int)$_POST['id'];
     // Verify question belongs to this test
-    $check_q = $db->get_data_by_table('questions', ['id' => $q_id, 'test_id' => $test_id]);
+    $check_q = $db->get_data_by_table('questions', ['id' => $q_id, 'category_id' => $category_id]);
     if ($check_q) {
         if ($db->delete('questions', "id=$q_id")) {
             $_SESSION['flash_success'] = "Savol muvaffaqiyatli o'chirildi!";
@@ -96,7 +96,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['action']) && $_POST['
             $_SESSION['flash_error'] = "O'chirishda xatolik yuz berdi!";
         }
     }
-    header("Location: questions.php?test_id=$test_id");
+    header("Location: questions.php?category_id=$category_id");
     exit;
 }
 
@@ -117,7 +117,7 @@ include '../includes/sidebar.php';
         </h2>
         <div class="flex items-center gap-4">
             <span class="text-sm font-medium text-slate-600 bg-slate-100 px-3 py-1 rounded-full">
-                Test ID: <?php echo $test_id; ?>
+                Toifa ID: <?php echo $category_id; ?>
             </span>
         </div>
     </header>
@@ -137,7 +137,7 @@ include '../includes/sidebar.php';
             <?php endif; ?>
 
             <div class="flex items-center gap-3 mb-6 flex-wrap">
-                <a href="tests.php" class="w-10 h-10 bg-white border border-slate-200 rounded-xl flex items-center justify-center hover:bg-slate-50 transition shadow-sm text-slate-600">
+                <a href="question_categories.php" class="w-10 h-10 bg-white border border-slate-200 rounded-xl flex items-center justify-center hover:bg-slate-50 transition shadow-sm text-slate-600">
                     <i class="fas fa-arrow-left"></i>
                 </a>
                 <div class="flex-1 min-w-0">
@@ -148,7 +148,7 @@ include '../includes/sidebar.php';
                                         <button onclick="openImportModal()" class="inline-flex items-center gap-2 bg-blue-600 hover:bg-blue-700 text-white text-sm font-medium px-4 py-2.5 rounded-xl transition shadow-sm">
                         <i class="fas fa-file-excel"></i> Exceldan yuklash
                     </button>
-                    <a href="question_create.php?test_id=<?php echo $test_id; ?>" class="inline-flex items-center gap-2 bg-[#064e3b] hover:bg-green-900 text-white text-sm font-medium px-4 py-2.5 rounded-xl transition shadow-sm">
+                    <a href="question_create.php?category_id=<?php echo $category_id; ?>" class="inline-flex items-center gap-2 bg-[#064e3b] hover:bg-green-900 text-white text-sm font-medium px-4 py-2.5 rounded-xl transition shadow-sm">
                         <i class="fas fa-plus"></i> Yangi savol qo'shish
                     </a>
                 </div>
@@ -161,7 +161,7 @@ include '../includes/sidebar.php';
                 </div>
                 <h3 class="text-lg font-bold text-slate-800 mb-2">Savollar mavjud emas</h3>
                 <p class="text-slate-500 mb-6 max-w-md mx-auto">Ushbu test uchun hali hech qanday savol kiritilmagan. Dastlabki savolni qo'shish uchun quyidagi tugmani bosing.</p>
-                <a href="question_create.php?test_id=<?php echo $test_id; ?>" class="inline-flex items-center gap-2 bg-[#064e3b] text-white text-sm font-medium px-6 py-3 rounded-xl hover:bg-green-900 transition shadow-sm">
+                <a href="question_create.php?category_id=<?php echo $category_id; ?>" class="inline-flex items-center gap-2 bg-[#064e3b] text-white text-sm font-medium px-6 py-3 rounded-xl hover:bg-green-900 transition shadow-sm">
                     <i class="fas fa-plus"></i> Birinchi savolni qo'shing
                 </a>
             </div>
@@ -200,7 +200,7 @@ include '../includes/sidebar.php';
                         </div>
                     </div>
                     <div class="px-3 py-2 sm:px-4 sm:py-2.5 bg-slate-50 border-t border-slate-100 flex items-center justify-end gap-2 flex-shrink-0">
-                        <a href="question_edit.php?id=<?php echo $q['id']; ?>&test_id=<?php echo $test_id; ?>" class="w-8 h-8 sm:w-9 sm:h-9 bg-blue-50 hover:bg-blue-100 text-blue-600 rounded-lg flex items-center justify-center transition border border-blue-100" title="Tahrirlash">
+                        <a href="question_edit.php?id=<?php echo $q['id']; ?>&category_id=<?php echo $category_id; ?>" class="w-8 h-8 sm:w-9 sm:h-9 bg-blue-50 hover:bg-blue-100 text-blue-600 rounded-lg flex items-center justify-center transition border border-blue-100" title="Tahrirlash">
                             <i class="fas fa-pen text-xs"></i>
                         </a>
                         <button type="button" onclick="confirmDelete(<?php echo $q['id']; ?>)" class="w-8 h-8 sm:w-9 sm:h-9 bg-red-50 hover:bg-red-100 text-red-600 rounded-lg flex items-center justify-center transition border border-red-100" title="O'chirish">
@@ -251,7 +251,7 @@ function confirmDelete(id) {
         <div class="fixed inset-0 bg-slate-900 bg-opacity-75 transition-opacity" aria-hidden="true" onclick="closeImportModal()"></div>
         <span class="hidden sm:inline-block sm:align-middle sm:h-screen" aria-hidden="true">&#8203;</span>
         <div class="inline-block align-bottom bg-white rounded-2xl text-left overflow-hidden shadow-xl transform transition-all sm:my-8 sm:align-middle sm:max-w-lg sm:w-full relative z-[101]">
-            <form method="POST" action="questions.php?test_id=<?php echo $test_id; ?>" enctype="multipart/form-data">
+            <form method="POST" action="questions.php?category_id=<?php echo $category_id; ?>" enctype="multipart/form-data">
                 <input type="hidden" name="action" value="import_csv">
                 
                 <div class="bg-white px-4 pt-5 pb-4 sm:p-6 sm:pb-4">

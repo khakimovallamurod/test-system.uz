@@ -4,12 +4,12 @@ require_once '../includes/auth.php';
 check_role_access('teacher');
 
 $teacher_id = $_SESSION['user_id'];
-$test_id = (int)($_GET['test_id'] ?? 0);
+$category_id = (int)($_GET['category_id'] ?? 0);
 
-$test = $db->get_data_by_table('tests', ['id' => $test_id, 'teacher_id' => $teacher_id]);
+$test = $db->get_data_by_table('question_categories', ['id' => $category_id]);
 if (!$test) {
-    $_SESSION['flash_error'] = 'Test topilmadi!';
-    header("Location: tests.php");
+    $_SESSION['flash_error'] = 'Toifa topilmadi!';
+    header("Location: question_categories.php");
     exit;
 }
 
@@ -64,7 +64,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         if (empty($errors)) {
             $success_count = 0;
             foreach ($valid_questions as $vq) {
-                $q_id = $db->insert('questions', ['test_id' => $test_id, 'question_text' => $vq['text']]);
+                $q_id = $db->insert('questions', ['category_id' => $category_id, 'question_text' => $vq['text']]);
                 if ($q_id) {
                     foreach ($vq['options'] as $i => $opt) {
                         $db->insert('options', [
@@ -79,7 +79,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             
             if ($success_count > 0) {
                 $_SESSION['flash_success'] = "$success_count ta savol muvaffaqiyatli qo'shildi!";
-                header("Location: questions.php?test_id=$test_id");
+                header("Location: questions.php?category_id=$category_id");
                 exit;
             } else {
                 $errors[] = 'Saqlashda xatolik yuz berdi!';
@@ -104,7 +104,7 @@ include '../includes/sidebar.php';
     <main class="flex-1 overflow-y-auto p-6">
         <div class="max-w-4xl mx-auto pb-10">
             <div class="flex items-center gap-4 mb-6">
-                <a href="questions.php?test_id=<?php echo $test_id; ?>" class="w-10 h-10 bg-white border border-slate-200 rounded-xl flex items-center justify-center hover:bg-slate-50 transition shadow-sm text-slate-600">
+                <a href="questions.php?category_id=<?php echo $category_id; ?>" class="w-10 h-10 bg-white border border-slate-200 rounded-xl flex items-center justify-center hover:bg-slate-50 transition shadow-sm text-slate-600">
                     <i class="fas fa-arrow-left"></i>
                 </a>
                 <div>
@@ -194,7 +194,7 @@ include '../includes/sidebar.php';
                         <i class="fas fa-plus"></i> Yangi savol qutisi
                     </button>
                     <div class="flex-1 hidden sm:block"></div>
-                    <a href="questions.php?test_id=<?php echo $test_id; ?>"
+                    <a href="questions.php?category_id=<?php echo $category_id; ?>"
                        class="w-full sm:w-auto px-6 py-3 border border-slate-300 text-slate-700 hover:bg-slate-50 rounded-xl transition text-sm font-semibold text-center">
                         Bekor qilish
                     </a>

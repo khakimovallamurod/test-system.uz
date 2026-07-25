@@ -25,17 +25,36 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                 // Ensure contest belongs to this teacher
                 $check_contest = $db->get_data_by_table('contests', ['id' => $contest_id, 'teacher_id' => $teacher_id]);
                 if ($check_contest) {
-                    $insert = $db->insert('tests', [
-                        'name' => $name,
-                        'contest_id' => $contest_id,
-                        'questions_count' => $questions_count,
-                        'time_per_question' => $time_per_question,
-                        'attempts' => $attempts,
-                        'status' => 'active',
-                        'teacher_id' => $teacher_id
-                    ]);
-                    if ($insert) $_SESSION['flash_success'] = "Test muvaffaqiyatli qo'shildi!";
-                    else $_SESSION['flash_error'] = "Xatolik yuz berdi!";
+                    $category_id = (int)($_POST['category_id'] ?? 0);
+                    if (!$category_id) {
+                        $_SESSION['flash_error'] = "Toifani tanlang!";
+                    } else {
+                        $insert_id = $db->insert('tests', [
+                            'name' => $name,
+                            'contest_id' => $contest_id,
+                            'category_id' => $category_id,
+                            'questions_count' => $questions_count,
+                            'time_per_question' => $time_per_question,
+                            'attempts' => $attempts,
+                            'status' => 'active',
+                            'teacher_id' => $teacher_id
+                        ]);
+                        if ($insert_id) {
+                            // Generate random questions from bank
+                            $limit = $questions_count;
+                            $random_qs = $db->query("SELECT id FROM questions WHERE category_id = $category_id ORDER BY RAND() LIMIT $limit");
+                            $added = 0;
+                            if ($random_qs) {
+                                while($rq = mysqli_fetch_assoc($random_qs)) {
+                                    $db->insert('test_questions', ['test_id' => $insert_id, 'question_id' => $rq['id']]);
+                                    $added++;
+                                }
+                            }
+                            $_SESSION['flash_success'] = "Test muvaffaqiyatli qo'shildi va $added ta savol biriktirildi!";
+                        } else {
+                            $_SESSION['flash_error'] = "Xatolik yuz berdi!";
+                        }
+                    }
                 } else {
                     $_SESSION['flash_error'] = "Noto'g'ri tanlov tanlandi!";
                 }
@@ -54,14 +73,29 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                 $check = $db->get_data_by_table('tests', ['id' => $id, 'teacher_id' => $teacher_id]);
                 $check_contest = $db->get_data_by_table('contests', ['id' => $contest_id, 'teacher_id' => $teacher_id]);
                 if ($check && $check_contest) {
+                    $category_id = (int)($_POST['category_id'] ?? 0);
                     $update = $db->update('tests', [
                         'name' => $name,
                         'contest_id' => $contest_id,
+                        'category_id' => $category_id,
                         'questions_count' => $questions_count,
                         'time_per_question' => $time_per_question,
                         'attempts' => $attempts
                     ], "id=$id");
-                    if ($update) $_SESSION['flash_success'] = "Test muvaffaqiyatli yangilandi!";
+                    if ($update) {
+                        // O'zgarishdan so'ng eski savollarni o'chirish va qayta generatsiya qilish
+                        $db->delete('test_questions', "test_id=$id");
+                        
+                        $random_qs = $db->query("SELECT id FROM questions WHERE category_id = $category_id ORDER BY RAND() LIMIT $questions_count");
+                        $added = 0;
+                        if ($random_qs) {
+                            while($rq = mysqli_fetch_assoc($random_qs)) {
+                                $db->insert('test_questions', ['test_id' => $id, 'question_id' => $rq['id']]);
+                                $added++;
+                            }
+                        }
+                        $_SESSION['flash_success'] = "Test muvaffaqiyatli yangilandi va $added ta yangi tasodifiy savol biriktirildi!";
+                    }
                     else $_SESSION['flash_error'] = "Xatolik yuz berdi!";
                 }
             }
@@ -207,7 +241,7 @@ include '../includes/sidebar.php';
                                         <td class="px-6 py-4 whitespace-nowrap text-right text-sm font-medium flex items-center justify-end">
                                             
                                             <!-- Savollar -->
-                                            <a href="questions.php?test_id=<?php echo $row['id']; ?>" class="inline-flex items-center gap-1.5 bg-purple-50 hover:bg-purple-100 text-purple-600 text-xs font-medium px-3 py-2 rounded-lg transition-colors mr-2">
+                                            <a href="test_questions.php?test_id=<?php echo $row['id']; ?>" class="inline-flex items-center gap-1.5 bg-purple-50 hover:bg-purple-100 text-purple-600 text-xs font-medium px-3 py-2 rounded-lg transition-colors mr-2">
                                                 <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8.228 9c.549-1.165 2.03-2 3.772-2 2.21 0 4 1.343 4 3 0 1.4-1.278 2.575-3.006 2.907-.542.104-.994.54-.994 1.093m0 3h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
                                                 Savollar
                                             </a>
@@ -266,6 +300,18 @@ include '../includes/sidebar.php';
                     <h3 class="text-lg leading-6 font-medium text-slate-900 mb-5" id="modalTitle">Yangi test yaratish</h3>
                     
                     <div class="space-y-4">
+                        <div>
+                            <label for="category_id" class="block text-sm font-medium text-slate-700 mb-1">Test toifasi (Masalan: 1-2 sinflar)</label>
+                            <select name="category_id" id="category_id" required class="block w-full px-3 py-2 border border-slate-300 rounded-xl text-slate-900 focus:outline-none focus:ring-2 focus:ring-green-900 transition-colors mb-4">
+                                <option value="" disabled selected>Toifani tanlang...</option>
+                                <?php
+                                $cats = $db->get_data_by_table_all("question_categories", "ORDER BY id ASC");
+                                foreach($cats as $c) {
+                                    echo "<option value=\"".$c['id']."\">".htmlspecialchars($c['name'])."</option>";
+                                }
+                                ?>
+                            </select>
+                        </div>
                         <div>
                             <label for="contest_id" class="block text-sm font-medium text-slate-700 mb-1">Tanlovni tanlang</label>
                             <select name="contest_id" id="contest_id" required class="block w-full select2-dropdown">
@@ -328,6 +374,7 @@ include '../includes/sidebar.php';
         document.getElementById('modalTitle').textContent = "Yangi test yaratish";
         document.getElementById('modalAction').value = "add";
         document.getElementById('modalId').value = "";
+        document.getElementById('category_id').value = "";
         $('#contest_id').val("").trigger('change');
         document.getElementById('name').value = "";
         document.getElementById('questions_count').value = "";
@@ -340,6 +387,7 @@ include '../includes/sidebar.php';
         document.getElementById('modalTitle').textContent = "Testni tahrirlash";
         document.getElementById('modalAction').value = "edit";
         document.getElementById('modalId').value = data.id;
+        document.getElementById('category_id').value = data.category_id || "";
         $('#contest_id').val(data.contest_id).trigger('change');
         document.getElementById('name').value = data.name;
         document.getElementById('questions_count').value = data.questions_count;
