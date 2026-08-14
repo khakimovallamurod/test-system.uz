@@ -88,9 +88,7 @@ $video_path = "uploads/videos/" . $video['video_file'];
             <div class="flex items-center justify-between h-20">
                 <!-- Logo -->
                 <div class="flex-shrink-0 flex items-center gap-3 cursor-pointer hover-target" onclick="window.location.href='index.php'">
-                    <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-brand-400 to-blue-500 flex items-center justify-center text-white shadow-lg shadow-brand-500/30">
-                        <i class="fas fa-layer-group text-xl"></i>
-                    </div>
+                    <img src="assets/img/martaba-logo.png" alt="Martaba system logo" class="h-10 md:h-12 w-auto transition-transform hover:scale-105">
                     <span class="font-black text-xl tracking-tight text-white">Martaba <span class="text-brand-500">system</span></span>
                 </div>
                 
@@ -168,9 +166,7 @@ $video_path = "uploads/videos/" . $video['video_file'];
     <div id="mobile-menu" class="fixed inset-0 z-50 bg-dark-950/95 backdrop-blur-xl transform translate-x-full transition-transform duration-300 flex flex-col md:hidden">
         <div class="flex items-center justify-between p-6 border-b border-white/10 mt-safe">
             <div class="flex items-center gap-3">
-                <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-brand-400 to-blue-500 flex items-center justify-center text-white">
-                    <i class="fas fa-layer-group text-xl"></i>
-                </div>
+                <img src="assets/img/martaba-logo.png" alt="Martaba system menu" class="h-8 md:h-10 w-auto">
                 <span class="font-black text-xl text-white">Menyu</span>
             </div>
             <button id="close-menu-btn" class="text-slate-400 hover:text-white p-2 text-2xl w-10 h-10 flex items-center justify-center rounded-full bg-white/5 active:bg-white/10">

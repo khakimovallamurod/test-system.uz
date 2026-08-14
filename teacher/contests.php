@@ -20,14 +20,19 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             $end_date = $_POST['end_date'] ?? '';
             $end_time = $_POST['end_time'] ?? '';
             $price = isset($_POST['price']) ? (int)preg_replace('/[\s\x{00A0}\x{202F},]+/u', '', $_POST['price']) : 0;
-
             if (empty($name) || empty($date) || empty($start_time) || empty($end_date) || empty($end_time)) {
                 $_SESSION['flash_error'] = "Barcha majburiy maydonlarni to'ldiring!";
             } else {
                 $image = null;
                 if (isset($_FILES['image']) && $_FILES['image']['error'] === UPLOAD_ERR_OK) {
-                    $ext = pathinfo($_FILES['image']['name'], PATHINFO_EXTENSION);
-                    $image = uniqid() . '.' . $ext;
+                    $ext = strtolower(pathinfo($_FILES['image']['name'], PATHINFO_EXTENSION));
+                    $allowed_exts = ['jpg', 'jpeg', 'png', 'gif', 'webp'];
+                    if (!in_array($ext, $allowed_exts)) {
+                        $_SESSION['flash_error'] = "Faqat rasm formatidagi fayllar (jpg, png, gif, webp) yuklash mumkin!";
+                        header("Location: contests.php");
+                        exit;
+                    }
+                    $image = uniqid('img_') . '.' . $ext;
                     move_uploaded_file($_FILES['image']['tmp_name'], '../uploads/' . $image);
                 }
                 
@@ -54,7 +59,6 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             $end_date = $_POST['end_date'] ?? '';
             $end_time = $_POST['end_time'] ?? '';
             $price = isset($_POST['price']) ? (int)preg_replace('/[\s\x{00A0}\x{202F},]+/u', '', $_POST['price']) : 0;
-
             if (empty($name) || empty($date) || empty($start_time) || empty($end_date) || empty($end_time)) {
                 $_SESSION['flash_error'] = "Barcha majburiy maydonlarni to'ldiring!";
             } else {
@@ -63,9 +67,16 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                 if ($check) {
                     $image = $check['image'];
                     if (isset($_FILES['image']) && $_FILES['image']['error'] === UPLOAD_ERR_OK) {
-                        $ext = pathinfo($_FILES['image']['name'], PATHINFO_EXTENSION);
-                        $image = uniqid() . '.' . $ext;
-                        move_uploaded_file($_FILES['image']['tmp_name'], '../uploads/' . $image);
+                        $ext = strtolower(pathinfo($_FILES['image']['name'], PATHINFO_EXTENSION));
+                        $allowed_exts = ['jpg', 'jpeg', 'png', 'gif', 'webp'];
+                        if (!in_array($ext, $allowed_exts)) {
+                            $_SESSION['flash_error'] = "Faqat rasm formatidagi fayllar (jpg, png, gif, webp) yuklash mumkin!";
+                            header("Location: contests.php");
+                            exit;
+                        }
+                        $new_image = uniqid('img_') . '.' . $ext;
+                        move_uploaded_file($_FILES['image']['tmp_name'], '../uploads/' . $new_image);
+                        $image = $new_image;
                     }
                     $update = $db->update('contests', [
                         'name' => $name,

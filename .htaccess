@@ -1,0 +1,31 @@
+# Prevent Directory Listing
+Options -Indexes
+
+# Block access to hidden files and directories like .git, .env
+<FilesMatch "^\.">
+    Order allow,deny
+    Deny from all
+</FilesMatch>
+
+# Block access to specific file extensions
+<FilesMatch "\.(ini|sh|bak|sql|log)$">
+    Order allow,deny
+    Deny from all
+</FilesMatch>
+
+# Security Headers
+<IfModule mod_headers.c>
+    # Prevent browsers from MIME-sniffing a response away from the declared content-type
+    Header set X-Content-Type-Options "nosniff"
+    
+    # Enable XSS protection in browsers
+    Header set X-XSS-Protection "1; mode=block"
+    
+    # Prevent clickjacking
+    Header always append X-Frame-Options SAMEORIGIN
+    
+    # Disable caching for sensitive data (optional, un-comment if needed)
+    # Header set Cache-Control "no-cache, no-store, must-revalidate"
+    # Header set Pragma "no-cache"
+    # Header set Expires 0
+</IfModule>

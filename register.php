@@ -30,47 +30,67 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     $password = $_POST['password'] ?? '';
     $password_repeat = $_POST['password_repeat'] ?? '';
     
-    
-    if (!isset($_POST['csrf_token']) || !verify_csrf_token($_POST['csrf_token'])) {
-        $error = "Xavfsizlik xatosi (CSRF). Iltimos sahifani yangilang va qaytadan urinib ko'ring.";
-    } else {
+    // Rate Limiting
+    if (!isset($_SESSION['register_attempts'])) {
+        $_SESSION['register_attempts'] = 0;
+        $_SESSION['register_first_attempt'] = time();
+    }
 
-    if (empty($first_name) || empty($last_name) || empty($phone) || empty($password) || empty($password_repeat)) {
-        $error = 'Barcha maydonlarni to\'ldiring.';
-    } else if (strlen($password) < 6) {
-        $error = 'Parol kamida 6 ta belgidan iborat bo\'lishi kerak.';
-    } else if ($password !== $password_repeat) {
-        $error = 'Parollar mos kelmadi.';
+    if ($_SESSION['register_attempts'] >= 5 && time() - $_SESSION['register_first_attempt'] < 60) {
+        $error = "Juda ko'p urinishlar! Iltimos 1 daqiqadan so'ng qayta urinib ko'ring.";
     } else {
-        // Check if phone already exists
-        $check = $db->get_data_by_table('users', ['phone' => $phone]);
-        if ($check) {
-            $error = 'Ushbu telefon raqam orqali avval ro\'yxatdan o\'tilgan.';
+        if ($_SESSION['register_attempts'] >= 5) {
+            $_SESSION['register_attempts'] = 0;
+            $_SESSION['register_first_attempt'] = time();
+        }
+        
+        if (!isset($_POST['csrf_token']) || !verify_csrf_token($_POST['csrf_token'])) {
+            $error = "Xavfsizlik xatosi (CSRF). Iltimos sahifani yangilang va qaytadan urinib ko'ring.";
+            $_SESSION['register_attempts']++;
         } else {
-            // Insert user
-            $insert_data = [
-                'first_name' => $first_name,
-                'last_name' => $last_name,
-                'phone' => $phone,
-                'password' => md5($password),
-                'role' => 'user'
-            ];
-            
-            $insert_id = $db->insert('users', $insert_data);
-            if ($insert_id) {
-                // Auto login
-                $_SESSION['user_id'] = $insert_id;
-                $_SESSION['user_role'] = 'user';
-                $_SESSION['user_phone'] = $phone;
-                $_SESSION['full_name'] = $first_name . ' ' . $last_name;
-                
-                header("Location: index.php");
-                exit;
+            if (empty($first_name) || empty($last_name) || empty($phone) || empty($password) || empty($password_repeat)) {
+                $error = 'Barcha maydonlarni to\'ldiring.';
+                $_SESSION['register_attempts']++;
+            } else if (strlen($password) < 6) {
+                $error = 'Parol kamida 6 ta belgidan iborat bo\'lishi kerak.';
+                $_SESSION['register_attempts']++;
+            } else if ($password !== $password_repeat) {
+                $error = 'Parollar mos kelmadi.';
+                $_SESSION['register_attempts']++;
             } else {
-                $error = 'Xatolik yuz berdi. Iltimos qaytadan urinib ko\'ring.';
+                // Check if phone already exists
+                $check = $db->get_data_by_table('users', ['phone' => $phone]);
+                if ($check) {
+                    $error = 'Ushbu telefon raqam orqali avval ro\'yxatdan o\'tilgan.';
+                    $_SESSION['register_attempts']++;
+                } else {
+                    // Insert user
+                    $insert_data = [
+                        'first_name' => $first_name,
+                        'last_name' => $last_name,
+                        'phone' => $phone,
+                        'password' => md5($password),
+                        'role' => 'user'
+                    ];
+                    
+                    $insert_id = $db->insert('users', $insert_data);
+                    if ($insert_id) {
+                        unset($_SESSION['register_attempts'], $_SESSION['register_first_attempt']);
+                        // Auto login
+                        $_SESSION['user_id'] = $insert_id;
+                        $_SESSION['user_role'] = 'user';
+                        $_SESSION['user_phone'] = $phone;
+                        $_SESSION['full_name'] = $first_name . ' ' . $last_name;
+                        
+                        header("Location: index.php");
+                        exit;
+                    } else {
+                        $error = 'Xatolik yuz berdi. Iltimos qaytadan urinib ko\'ring.';
+                        $_SESSION['register_attempts']++;
+                    }
+                }
             }
         }
-    }
     }
 }
 ?>

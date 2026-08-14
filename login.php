@@ -26,37 +26,53 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     $phone = trim($_POST['phone'] ?? '');
     $password = $_POST['password'] ?? '';
     
-    // Simulate some delay for loading animation demonstration if needed
-    // sleep(1);
+    // Rate Limiting
+    if (!isset($_SESSION['login_attempts'])) {
+        $_SESSION['login_attempts'] = 0;
+        $_SESSION['login_first_attempt'] = time();
+    }
 
-    
-    if (!isset($_POST['csrf_token']) || !verify_csrf_token($_POST['csrf_token'])) {
-        $error = "Xavfsizlik xatosi (CSRF). Iltimos sahifani yangilang va qaytadan urinib ko'ring.";
+    if ($_SESSION['login_attempts'] >= 5 && time() - $_SESSION['login_first_attempt'] < 60) {
+        $error = "Juda ko'p urinishlar! Iltimos 1 daqiqadan so'ng qayta urinib ko'ring.";
     } else {
+        if ($_SESSION['login_attempts'] >= 5) {
+            $_SESSION['login_attempts'] = 0;
+            $_SESSION['login_first_attempt'] = time();
+        }
 
-    if (empty($phone) || empty($password)) {
-        $error = 'Iltimos, telefon raqam va parolni kiriting.';
-    } else {
-            $user = $db->get_data_by_table('users', ['phone' => $phone]);
-
-            if ($user && isset($user['status']) && $user['status'] === 'blocked') {
-                $error = "Afsuski tizimga kirish imkonsiz, profil bloklangan!";
-            } else if ($user && md5($password) === $user['password']) {
-                $_SESSION['user_id'] = $user['id'];
-                $_SESSION['user_role'] = $user['role'];
-                $_SESSION['full_name'] = $user['last_name'] . ' ' . $user['first_name'];
-                
-                // Redirect based on role
-                if ($user['role'] === 'admin') {
-                    header("Location: admin/dashboard.php");
-                } elseif ($user['role'] === 'teacher') {
-                    header("Location: teacher/dashboard.php");
-                } else {
-                    header("Location: index.php");
-                }
-                exit;
+        if (!isset($_POST['csrf_token']) || !verify_csrf_token($_POST['csrf_token'])) {
+            $error = "Xavfsizlik xatosi (CSRF). Iltimos sahifani yangilang va qaytadan urinib ko'ring.";
+            $_SESSION['login_attempts']++;
+        } else {
+            if (empty($phone) || empty($password)) {
+                $error = 'Iltimos, telefon raqam va parolni kiriting.';
+                $_SESSION['login_attempts']++;
             } else {
-                $error = "Telefon raqam yoki parol noto'g'ri!";
+                $user = $db->get_data_by_table('users', ['phone' => $phone]);
+
+                if ($user && isset($user['status']) && $user['status'] === 'blocked') {
+                    $error = "Afsuski tizimga kirish imkonsiz, profil bloklangan!";
+                    $_SESSION['login_attempts']++;
+                } else if ($user && md5($password) === $user['password']) {
+                    unset($_SESSION['login_attempts'], $_SESSION['login_first_attempt']);
+                    
+                    $_SESSION['user_id'] = $user['id'];
+                    $_SESSION['user_role'] = $user['role'];
+                    $_SESSION['full_name'] = $user['last_name'] . ' ' . $user['first_name'];
+                    
+                    // Redirect based on role
+                    if ($user['role'] === 'admin') {
+                        header("Location: admin/dashboard.php");
+                    } elseif ($user['role'] === 'teacher') {
+                        header("Location: teacher/dashboard.php");
+                    } else {
+                        header("Location: index.php");
+                    }
+                    exit;
+                } else {
+                    $error = "Telefon raqam yoki parol noto'g'ri!";
+                    $_SESSION['login_attempts']++;
+                }
             }
         }
     }
